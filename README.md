@@ -38,6 +38,10 @@ Tanpa `cover`, web membuat sampul kartun otomatis.
 - Lihat web di laptop: `python -m http.server 5173` lalu buka http://localhost:5173
 
 ## Online
-Hosting gratis yang cocok: GitHub Pages. Setelah folder ini jadi repo GitHub, tambahkan
+Web live di **https://budisemesterakhir.github.io/**
+(repo GitHub: budisemesterakhir/budisemesterakhir.github.io, cabang `main`).
+Angka statistik live datang dari Firebase, jadi tidak perlu push untuk update angka.
+
+Catatan lama: hosting gratis yang cocok: GitHub Pages. Setelah folder ini jadi repo GitHub, tambahkan
 `--push` di `pasang-jadwal.ps1` lalu jalankan ulang (push dibatasi tiap 10 menit, dan
 GitHub Pages sendiri butuh ±1 menit untuk memperbarui). `.gitignore` sudah mencegah stream key ikut ter-upload.
