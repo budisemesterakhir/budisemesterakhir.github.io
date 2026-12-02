@@ -297,6 +297,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
   background: var(--c); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 2px 2px 0 var(--ink);
   font-family: "Lilita One", sans-serif; font-size: 1.05rem; color: #fff; text-shadow: 1px 1px 0 var(--ink);
 }
+.platform-icon .logo { width: 26px; height: 26px; display: block; filter: drop-shadow(1.5px 1.5px 0 var(--ink)); }
+.platform-icon .logo-cut { fill: var(--c); }
 .platform-id { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .platform-name, .platform-akun { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .platform-name { font-family: "Lilita One", sans-serif; font-size: 1.25rem; }

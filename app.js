@@ -52,12 +52,19 @@
   $("tahun").textContent = new Date().getFullYear();
   $("btn-saweria").href = C.saweriaUrl;
 
+  // ---------- Logo sosmed (putih), digambar sendiri sebagai SVG
+  const LOGO = {
+    youtube: `<svg viewBox="0 0 24 24" class="logo"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#fff"/><path class="logo-cut" d="M10 8.6v6.8l5.8-3.4z"/></svg>`,
+    tiktok: `<svg viewBox="0 0 24 24" class="logo" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="15.6" r="3.6"/><path d="M12.6 15.6V3.4"/><path d="M12.6 3.4c.3 2.9 2.4 4.9 5.4 5"/></svg>`,
+    instagram: `<svg viewBox="0 0 24 24" class="logo" fill="none" stroke="#fff" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="#fff" stroke="none"/></svg>`,
+  };
+
   // ---------- Kartu platform (angka diisi oleh apply())
   $("platforms").innerHTML = C.platform
     .map((p) => `
       <a class="platform" href="${esc(p.url)}" target="_blank" rel="noopener" style="--c:${WARNA[p.id] || "var(--toxic)"}">
         <div class="platform-head">
-          <span class="platform-icon" aria-hidden="true">${esc(({ youtube: "YT", tiktok: "TT", instagram: "IG" })[p.id] || p.nama.charAt(0))}</span>
+          <span class="platform-icon" aria-hidden="true">${LOGO[p.id] || ""}</span>
           <span class="platform-id">
             <span class="platform-name">${esc(p.nama)}</span>
             <span class="platform-akun">${esc(p.akun)}</span>
