@@ -267,13 +267,16 @@
             <span class="cc-boom">${esc(p.seru || "KIAMAT!")}</span>`}
           ${p.status === "preorder" ? `<span class="comic-flag">PRE-ORDER</span>` : ""}
           ${p.status === "habis" ? `<span class="comic-flag flag-out">HABIS</span>` : ""}
+          ${p.status === "segera" ? `<span class="comic-flag flag-soon">COMING SOON</span>` : ""}
         </div>
         <div class="comic-body">
           <div class="ep-title">${esc(p.judul)}</div>
           ${p.detail ? `<p class="ep-meta">${esc(p.detail)}</p>` : ""}
           <div class="comic-buy">
-            <span class="ep-price">${fmtRp(p.harga)}</span>
-            ${p.status === "habis"
+            ${p.harga ? `<span class="ep-price">${fmtRp(p.harga)}</span>` : `<span class="ep-price ep-soon">Coming Soon</span>`}
+            ${p.status === "segera"
+              ? `<span class="btn btn-ghost disabled">Segera Hadir</span>`
+              : p.status === "habis"
               ? `<span class="btn btn-ghost disabled">Stok Habis</span>`
               : `<a class="btn btn-red" href="${esc(p.linkBeli)}" target="_blank" rel="noopener">${p.status === "preorder" ? "Pre-order di Saweria" : "Beli di Saweria"}</a>`}
           </div>

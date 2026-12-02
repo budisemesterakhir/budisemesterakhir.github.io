@@ -459,6 +459,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
   border-block: 3px solid var(--ink); padding: 4px 44px;
 }
 .flag-out { background: #555b8a; }
+.flag-soon { background: #7b4bc4; right: -52px; padding: 4px 50px; }
+.ep-soon { font-size: 1.35rem; }
 .comic-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .comic-buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; flex-wrap: wrap; }
 .btn.disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; transform: none; }

@@ -58,20 +58,21 @@ const CONFIG = {
   // Upload episode baru -> otomatis muncul di web, tidak perlu edit apa-apa.
 
   // ADEGAN 4: KOMIK
-  // status: "tersedia" | "preorder" | "habis"
+  // status: "segera" (coming soon) | "preorder" | "tersedia" | "habis"
+  // harga: angka rupiah, atau null kalau belum ditentukan (tampil "Coming Soon")
   // cover: link/nama file gambar sampul (misal "komik-vol1.jpg"); kosongkan "" untuk sampul kartun otomatis
   // linkBeli: link toko (Saweria, Lynk.id, Karyakarsa, Shopee, Tokopedia, dll.)
   komik: {
     deskripsi: "Cerita Budi versi komik: adegan tambahan yang tidak ada di video.",
-    catatan: "Pembelian komik lewat Saweria. Klik tombol di atas, lalu selesaikan pembayaran di halaman Saweria.",
+    catatan: "Komik Vol. 1 segera hadir. Nanti pembeliannya lewat Saweria.",
     produk: [
       {
         judul: "Skripsi Sebelum Kiamat Vol. 1",
         label: "VOL.1",
         seru: "KIAMAT!",
-        detail: "Komik digital · berisi EP.01–EP.02 + bonus cerita",
-        harga: 25000,
-        status: "preorder",
+        detail: "Komik digital · berisi EP.01–EP.05 + bonus cerita",
+        harga: null,
+        status: "segera",
         cover: "",
         linkBeli: "https://saweria.co/budisemesterakhir",
       },
