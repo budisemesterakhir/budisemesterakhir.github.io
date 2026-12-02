@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Comic+Neue:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <div class="rain" aria-hidden="true"></div>
@@ -22,17 +22,28 @@
       <p class="subtitle">"Kapan selesainya, sih?"</p>
 
       <p class="choose-label">Kamu yang pilih:</p>
-      <div class="choices">
-        <a id="btn-saweria-hero" class="choice choice-a" target="_blank" rel="noopener">
-          <span class="choice-letter">A</span>
-          <span class="choice-text">Dukung di Saweria</span>
+      <nav class="choices scenes" aria-label="Pilih adegan">
+        <a href="#statistik" class="choice scene-1">
+          <span class="choice-letter">1</span>
+          <span class="choice-text"><small>Adegan 1</small>Statistik</span>
         </a>
-        <a href="#episode" class="choice choice-b">
-          <span class="choice-letter">B</span>
-          <span class="choice-text">Tonton Episode</span>
+        <a href="#saweria" class="choice scene-2">
+          <span class="choice-letter">2</span>
+          <span class="choice-text"><small>Adegan 2</small>Dukung Budi</span>
         </a>
-      </div>
-      <a href="#komik" class="komik-link">…atau baca komiknya →</a>
+        <a href="#episode" class="choice scene-3">
+          <span class="choice-letter">3</span>
+          <span class="choice-text"><small>Adegan 3</small>Tonton Episode</span>
+        </a>
+        <a href="#komik" class="choice scene-4" id="pilih-komik">
+          <span class="choice-letter">4</span>
+          <span class="choice-text"><small>Adegan 4</small>Baca Komik</span>
+        </a>
+        <a href="#ikuti" class="choice scene-5">
+          <span class="choice-letter">5</span>
+          <span class="choice-text"><small>Adegan 5</small>Ikuti Budi</span>
+        </a>
+      </nav>
     </div>
 
     <div class="hero-art" aria-hidden="true">
@@ -181,6 +192,17 @@
       <div class="comics" id="komik-list"></div>
       <p class="muted komik-note" id="komik-note"></p>
     </section>
+
+    <!-- ===== IKUTI BUDI ===== -->
+    <section id="ikuti" class="section">
+      <div class="section-head">
+        <span class="scene-tag">Adegan 5</span>
+        <h2>Ikuti Budi</h2>
+        <p class="subtitle subtitle-inline">"Jangan tinggalin aku sendirian di sini..."</p>
+        <p class="muted">Follow supaya nggak ketinggalan episode berikutnya. Kamu juga ikut menentukan nasib Budi lewat kolom komentar.</p>
+      </div>
+      <div class="follows" id="follows"></div>
+    </section>
   </main>
 
   <footer>
@@ -188,7 +210,7 @@
     <p>© <span id="tahun"></span> <span id="judul-footer"></span></p>
   </footer>
 
-  <script src="config.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="config.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

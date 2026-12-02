@@ -48,7 +48,6 @@
   $("judul-footer").textContent = C.judul;
   $("tagline").textContent = C.tagline;
   $("tahun").textContent = new Date().getFullYear();
-  $("btn-saweria-hero").href = C.saweriaUrl;
   $("btn-saweria").href = C.saweriaUrl;
 
   // ---------- Kartu platform (angka diisi oleh apply())
@@ -69,6 +68,21 @@
           <div class="bar"><div class="bar-fill" id="${p.id}-bar"></div></div>
           <div class="share-text" id="${p.id}-share"></div>
         </div>
+      </a>`)
+    .join("");
+
+  // ---------- Adegan 5: tombol follow
+  const AJAK = { youtube: "Subscribe", tiktok: "Follow", instagram: "Follow" };
+  const IKON = { youtube: "YT", tiktok: "TT", instagram: "IG" };
+  $("follows").innerHTML = C.platform
+    .map((p) => `
+      <a class="follow" href="${esc(p.url)}" target="_blank" rel="noopener" style="--c:${WARNA[p.id] || "var(--a-blue)"}">
+        <span class="follow-icon">${esc(IKON[p.id] || p.nama.charAt(0))}</span>
+        <span class="follow-text">
+          <span class="follow-name">${esc(p.nama)}</span>
+          <span class="follow-akun">${esc(p.akun)}</span>
+        </span>
+        <span class="follow-cta">${esc(AJAK[p.id] || "Follow")}</span>
       </a>`)
     .join("");
 
@@ -253,6 +267,8 @@
 
   // ---------- Komik (Adegan 4)
   const K = C.komik;
+  // Tombol "Adegan 4" di atas disembunyikan kalau komik belum diisi
+  $("pilih-komik").hidden = !(K && K.produk && K.produk.length);
   if (K && K.produk && K.produk.length) {
     $("komik").hidden = false;
     if (K.deskripsi) $("komik-desc").textContent = K.deskripsi;
