@@ -234,6 +234,23 @@ def saweria() -> dict:
     return {"judul": title or "", "donatur": entries[:20]}
 
 
+def milestone() -> dict:
+    """Widget milestone Saweria: judul + "RpX / RpY"."""
+    url_file = ROOT / "saweria-milestone-url.txt"
+    if not url_file.exists():
+        raise RuntimeError("saweria-milestone-url.txt tidak ada")
+    url = url_file.read_text(encoding="utf-8").strip()
+    p = _TextLines()
+    p.feed(edge_dump(url))
+    teks = " ".join(p.lines)
+    m = re.search(r"Rp\.?\s*([\d.,]+)\s*/\s*Rp\.?\s*([\d.,]+)", teks, re.I)
+    if not m:
+        raise RuntimeError("angka milestone tidak terbaca")
+    angka = lambda s: int(re.sub(r"[.,]", "", s))
+    judul = next((l for l in p.lines if not re.search(r"Rp\.?\s*[\d]", l, re.I)), "")
+    return {"judul": judul, "terkumpul": angka(m.group(1)), "target": angka(m.group(2))}
+
+
 # ---------------------------------------------------------------- main
 def log(msg: str) -> None:
     line = f"{datetime.now():%Y-%m-%d %H:%M:%S}  {msg}"
@@ -251,11 +268,14 @@ INTERVAL = {
     "tiktok": 15,      # 1 permintaan ringan
     "youtube": 30,     # 1 + jumlah Shorts permintaan
     "saweria": 30,     # buka Edge headless
+    "milestone": 30,   # buka Edge headless
     "instagram": 300,  # paling ketat memblokir; jangan dipercepat
 }
 PUSH_INTERVAL = 600   # --push ke GitHub paling sering tiap 10 menit
 
-SOURCES = {"youtube": youtube, "tiktok": tiktok, "instagram": instagram, "saweria": saweria}
+SOURCES = {"youtube": youtube, "tiktok": tiktok, "instagram": instagram, "saweria": saweria, "milestone": milestone}
+# Sumber Saweria disimpan di kunci sendiri, bukan di "platform"
+SAWERIA_KEYS = {"saweria": "leaderboard", "milestone": "milestone"}
 
 
 def now_iso() -> str:
@@ -308,8 +328,8 @@ def episodes_from_youtube(yt: dict) -> list:
 def run_source(state: dict, key: str) -> bool:
     """Jalankan satu sumber, gabungkan hasilnya ke state. True kalau ada perubahan."""
     fn = SOURCES[key]
-    if key == "saweria":
-        prev = state.get("leaderboard", {})
+    if key in SAWERIA_KEYS:
+        prev = state.get(SAWERIA_KEYS[key], {})
     else:
         prev = state.setdefault("platform", {}).get(key, {})
     try:
@@ -320,18 +340,20 @@ def run_source(state: dict, key: str) -> bool:
         new = dict(prev, error=str(e)[:200])
         changed = new != prev
     else:
-        if key != "saweria" and data.get("followers") is None:
+        if key not in SAWERIA_KEYS and data.get("followers") is None:
             data["followers"] = prev.get("followers")  # kadang tidak terbaca
         compare = {k: v for k, v in prev.items() if k not in ("dicek", "error", "diperbarui")}
         changed = compare != data
         if changed:
             if key == "saweria":
                 log(f"{key:9s} OK   {len(data['donatur'])} donatur")
+            elif key == "milestone":
+                log(f"{key:9s} OK   Rp{data['terkumpul']:,} / Rp{data['target']:,}")
             else:
                 log(f"{key:9s} OK   followers={data['followers']} views={data['views']} likes={data['likes']}")
         new = dict(data, dicek=now_iso())
-    if key == "saweria":
-        state["leaderboard"] = new
+    if key in SAWERIA_KEYS:
+        state[SAWERIA_KEYS[key]] = new
     else:
         state["platform"][key] = new
         if key == "youtube" and "error" not in new:

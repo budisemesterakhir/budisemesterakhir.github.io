@@ -110,6 +110,7 @@
     $("total-likes-exact").textContent = fmtFull.format(likes) + " likes";
     $("total-followers-exact").textContent = fmtFull.format(followers) + " orang mengikuti";
     renderLeaderboard(stats.leaderboard);
+    renderMilestone(stats.milestone);
     renderEpisodes(stats.episode || []);
     lastUpdate = stats.diperbarui;
     showUpdated();
@@ -124,6 +125,22 @@
   }
 
   // Leaderboard baru muncul di web setelah ada donatur pertama
+  // ---------- Milestone Saweria (Adegan 2)
+  const MS = C.milestone || {};
+  if (MS.judul) $("milestone-judul").textContent = MS.judul;
+  function renderMilestone(ms) {
+    const ada = MS.tampilkan !== false && ms && ms.target > 0;
+    $("milestone").hidden = !ada;
+    if (!ada) return;
+    const pct = Math.min((ms.terkumpul / ms.target) * 100, 100);
+    $("milestone-persen").textContent = (pct > 0 && pct < 1 ? pct.toFixed(1) : Math.floor(pct)) + "%";
+    $("milestone-terkumpul").textContent = fmtRp(ms.terkumpul);
+    $("milestone-target").textContent = fmtRp(ms.target);
+    $("milestone-progress").setAttribute("aria-valuenow", pct.toFixed(0));
+    $("milestone").classList.toggle("ms-done", pct >= 100);
+    requestAnimationFrame(() => ($("milestone-bar").style.width = pct.toFixed(2) + "%"));
+  }
+
   function renderLeaderboard(lb) {
     const list = ((lb && lb.donatur) || [])
       .slice()
@@ -225,15 +242,6 @@
   setInterval(showUpdated, 1000);
 
   // ---------- Target Saweria (opsional)
-  if (C.targetSaweria && C.targetSaweria.target > 0) {
-    const t = C.targetSaweria;
-    const pct = Math.min((t.terkumpul / t.target) * 100, 100);
-    $("target").hidden = false;
-    $("target-untuk").textContent = t.untuk;
-    $("target-persen").textContent = pct.toFixed(0) + "%";
-    $("target-angka").textContent = `${fmtRp(t.terkumpul)} terkumpul dari ${fmtRp(t.target)}`;
-    requestAnimationFrame(() => ($("target-bar").style.width = pct.toFixed(1) + "%"));
-  }
 
   // ---------- Tombol "Pilih": buka tab pilihan episode / volume, klik -> kartunya digeser ke depan
   const backdrop = document.querySelector(".pick-backdrop");

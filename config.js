@@ -17,9 +17,10 @@ const CONFIG = {
   tampilkanLeaderboard: true,
   leaderboardMaks: 10,
 
-  // Target dukungan (opsional). Isi seperti contoh di bawah kalau mau dipakai:
-  // targetSaweria: { untuk: "Produksi Episode 4", terkumpul: 0, target: 500000 },
-  targetSaweria: null,
+  // MILESTONE (Adegan 2): angka terkumpul & target diambil otomatis dari widget milestone Saweria.
+  // Link widget (berisi stream key) disimpan di saweria-milestone-url.txt, bukan di sini.
+  // Target diubah di pengaturan milestone Saweria; judul di web memakai teks di bawah ini.
+  milestone: { tampilkan: true, judul: "Bantuan untuk Budi!" },
 
   // LIVE ONLINE: URL Firebase Realtime Database kamu (lihat SETUP-ONLINE.md), contoh:
   // firebaseUrl: "https://skripsi-sebelum-kiamat-default-rtdb.asia-southeast1.firebasedatabase.app",

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Comic+Neue:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=22" />
 </head>
 <body>
   <div class="rain" aria-hidden="true"></div>
@@ -151,13 +151,15 @@
           <p class="subtitle subtitle-inline">"Tolong... satu episode lagi..."</p>
           <p class="muted">Setiap dukungan dipakai untuk produksi episode berikutnya: animasi, suara, dan musik.</p>
         </div>
-        <div id="target" class="target" hidden>
-          <div class="target-head">
-            <span>Target: <strong id="target-untuk"></strong></span>
-            <span id="target-persen"></span>
+        <div id="milestone" class="milestone" hidden>
+          <div class="ms-head">
+            <h3 id="milestone-judul">Bantuan untuk Budi!</h3>
+            <span class="ms-pct" id="milestone-persen">0%</span>
           </div>
-          <div class="bar"><div class="bar-fill" id="target-bar"></div></div>
-          <p class="muted" id="target-angka"></p>
+          <div class="ms-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="milestone-progress">
+            <div class="ms-fill" id="milestone-bar"></div>
+          </div>
+          <p class="ms-angka"><strong id="milestone-terkumpul">Rp0</strong> terkumpul dari <span id="milestone-target">Rp0</span></p>
         </div>
         <a id="btn-saweria" class="btn btn-blue btn-lg" target="_blank" rel="noopener">Kirim Dukungan di Saweria</a>
 
@@ -236,7 +238,7 @@
     <p>© <span id="tahun"></span> <span id="judul-footer"></span></p>
   </footer>
 
-  <script src="config.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="config.js?v=22"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>
