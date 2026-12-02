@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skripsi Sebelum Kiamat</title>
+  <meta name="theme-color" content="#1c2147" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Comic+Neue:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+  <div class="rain" aria-hidden="true"></div>
+
+  <!-- ===== HERO: kamar Budi, malam hujan ===== -->
+  <header class="hero">
+    <div class="hero-text">
+      <span class="sign sign-green sign-sm">SERIAL ANIMASI INTERAKTIF</span>
+      <h1 id="judul">Skripsi Sebelum Kiamat</h1>
+      <p id="tagline" class="tagline"></p>
+      <p class="subtitle">"Kapan selesainya, sih?"</p>
+
+      <p class="choose-label">Kamu yang pilih:</p>
+      <div class="choices">
+        <a id="btn-saweria-hero" class="choice choice-a" target="_blank" rel="noopener">
+          <span class="choice-letter">A</span>
+          <span class="choice-text">Dukung di Saweria</span>
+        </a>
+        <a href="#episode" class="choice choice-b">
+          <span class="choice-letter">B</span>
+          <span class="choice-text">Tonton Episode</span>
+        </a>
+      </div>
+      <a href="#komik" class="komik-link">…atau baca komiknya →</a>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 400 460" class="scene">
+        <!-- dinding kamar -->
+        <rect x="0" y="0" width="400" height="460" rx="28" fill="#3a3f78" />
+        <!-- jendela -->
+        <rect x="40" y="36" width="320" height="230" rx="6" fill="#5b3a29" stroke="#111" stroke-width="6" />
+        <rect x="56" y="52" width="288" height="198" fill="#1c2147" />
+        <!-- gedung di luar + jendela menyala -->
+        <rect x="70" y="150" width="120" height="100" fill="#262c5c" />
+        <rect x="104" y="166" width="26" height="40" fill="#f5d76e" />
+        <rect x="146" y="166" width="26" height="40" fill="#2f3670" />
+        <rect x="236" y="120" width="96" height="130" fill="#222853" />
+        <rect x="256" y="138" width="20" height="30" fill="#2f3670" />
+        <rect x="292" y="138" width="20" height="30" fill="#f5d76e" opacity=".85" />
+        <circle cx="96" cy="238" r="26" fill="#1f4a45" />
+        <circle cx="124" cy="244" r="20" fill="#1f4a45" />
+        <!-- hujan di jendela -->
+        <g stroke="#c9d2ff" stroke-width="3" stroke-linecap="round" opacity=".7" class="win-rain">
+          <line x1="80" y1="60" x2="76" y2="82" /><line x1="120" y1="96" x2="116" y2="118" />
+          <line x1="164" y1="64" x2="160" y2="86" /><line x1="206" y1="110" x2="202" y2="132" />
+          <line x1="244" y1="70" x2="240" y2="92" /><line x1="290" y1="100" x2="286" y2="122" />
+          <line x1="322" y1="62" x2="318" y2="84" /><line x1="186" y1="190" x2="182" y2="212" />
+          <line x1="226" y1="180" x2="222" y2="202" />
+        </g>
+        <!-- kusen tengah -->
+        <rect x="194" y="52" width="12" height="198" fill="#5b3a29" stroke="#111" stroke-width="4" />
+        <!-- tirai -->
+        <path d="M20 26 h44 v250 q-22 10 -44 0z" fill="#2b4fa8" stroke="#111" stroke-width="5" />
+        <path d="M336 26 h44 v250 q-22 10 -44 0z" fill="#2b4fa8" stroke="#111" stroke-width="5" />
+        <!-- meja -->
+        <rect x="0" y="380" width="400" height="80" fill="#7a4a35" stroke="#111" stroke-width="6" />
+        <!-- gelas -->
+        <rect x="40" y="340" width="44" height="44" rx="6" fill="#d9dcf0" stroke="#111" stroke-width="5" />
+        <path d="M84 352 q18 0 18 12 t-18 12" fill="none" stroke="#111" stroke-width="5" />
+
+        <!-- BUDI -->
+        <g class="budi">
+          <!-- badan / kaos -->
+          <path d="M150 460 L162 330 Q200 312 238 330 L250 460 Z" fill="#d9432a" stroke="#111" stroke-width="6" stroke-linejoin="round" />
+          <!-- leher -->
+          <line x1="200" y1="300" x2="200" y2="322" stroke="#111" stroke-width="8" />
+          <!-- tangan -->
+          <path d="M166 342 Q130 380 140 420" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round" />
+          <path d="M234 342 Q270 380 260 420" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round" />
+          <!-- kepala -->
+          <g class="head">
+            <circle cx="200" cy="232" r="72" fill="#ecdff0" stroke="#111" stroke-width="6" />
+            <!-- rambut mangkok -->
+            <path d="M128 228 Q126 156 200 154 Q274 156 272 222 Q240 196 196 200 Q150 204 128 228 Z" fill="#111" />
+            <!-- alis lelah -->
+            <path d="M162 214 q14 -8 26 -2" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" />
+            <path d="M214 212 q12 -6 26 2" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" />
+            <!-- mata -->
+            <g class="eyes">
+              <circle cx="176" cy="236" r="13" fill="#fff" stroke="#111" stroke-width="4" />
+              <circle cx="226" cy="236" r="13" fill="#fff" stroke="#111" stroke-width="4" />
+              <circle cx="178" cy="230" r="5" fill="#111" />
+              <circle cx="228" cy="230" r="5" fill="#111" />
+            </g>
+            <!-- mulut -->
+            <ellipse cx="200" cy="272" rx="7" ry="5" fill="#111" />
+          </g>
+        </g>
+      </svg>
+      <div class="sign sign-red sign-float">B<small>DEADLINE BESOK</small></div>
+      <div class="sign sign-blue sign-float sign-float-2">A<small>KABUR DULU</small></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== STATISTIK ===== -->
+    <section id="statistik" class="section">
+      <div class="section-head">
+        <span class="scene-tag">Adegan 1</span>
+        <h2>Statistik Total</h2>
+        <p class="muted">Gabungan YouTube Shorts, TikTok, dan Instagram Reels
+          <span class="live"><span class="live-dot"></span>Otomatis · <span id="update">memuat…</span></span></p>
+      </div>
+
+      <div class="totals">
+        <div class="total-card tc-views">
+          <span class="total-label">Total Views</span>
+          <span class="total-num" id="total-views">–</span>
+          <span class="total-exact" id="total-views-exact"></span>
+        </div>
+        <div class="total-card tc-likes">
+          <span class="total-label">Total Likes</span>
+          <span class="total-num" id="total-likes">–</span>
+          <span class="total-exact" id="total-likes-exact"></span>
+        </div>
+        <div class="total-card tc-followers">
+          <span class="total-label">Follower &amp; Subscriber</span>
+          <span class="total-num" id="total-followers">–</span>
+          <span class="total-exact" id="total-followers-exact"></span>
+        </div>
+      </div>
+
+      <div class="platforms" id="platforms"></div>
+    </section>
+
+    <!-- ===== SAWERIA ===== -->
+    <section id="saweria" class="section">
+      <div class="saweria panel">
+        <div class="saweria-text">
+          <span class="scene-tag">Adegan 2</span>
+          <h2>Bantu Budi Bertahan Hidup</h2>
+          <p class="subtitle subtitle-inline">"Tolong... satu episode lagi..."</p>
+          <p class="muted">Setiap dukungan dipakai untuk produksi episode berikutnya: animasi, suara, dan musik.</p>
+        </div>
+        <div id="target" class="target" hidden>
+          <div class="target-head">
+            <span>Target: <strong id="target-untuk"></strong></span>
+            <span id="target-persen"></span>
+          </div>
+          <div class="bar"><div class="bar-fill" id="target-bar"></div></div>
+          <p class="muted" id="target-angka"></p>
+        </div>
+        <a id="btn-saweria" class="btn btn-blue btn-lg" target="_blank" rel="noopener">Kirim Dukungan di Saweria</a>
+
+        <div id="leaderboard" class="leaderboard" hidden>
+          <h3 id="leaderboard-judul">🏆 Leaderboard Pendukung</h3>
+          <ol id="leaderboard-list" class="lb-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EPISODE ===== -->
+    <section id="episode" class="section">
+      <div class="section-head">
+        <span class="scene-tag">Adegan 3</span>
+        <h2>Episode</h2>
+        <p class="muted">Semua episode yang sudah tayang di YouTube Shorts muncul di sini otomatis.</p>
+      </div>
+      <div class="episodes" id="episodes"></div>
+    </section>
+
+    <!-- ===== KOMIK ===== -->
+    <section id="komik" class="section" hidden>
+      <div class="section-head">
+        <span class="scene-tag">Adegan 4</span>
+        <h2>Komik Skripsi Sebelum Kiamat</h2>
+        <p class="muted" id="komik-desc"></p>
+      </div>
+      <div class="comics" id="komik-list"></div>
+      <p class="muted komik-note" id="komik-note"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p class="subtitle subtitle-inline">"Bersambung..."</p>
+    <p>© <span id="tahun"></span> <span id="judul-footer"></span></p>
+  </footer>
+
+  <script src="config.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+</body>
+</html>

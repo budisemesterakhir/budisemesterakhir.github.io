@@ -1,0 +1,10 @@
+# Rahasia: link widget Saweria berisi stream key
+saweria-leaderboard-url.txt
+# Rahasia: kunci tulis Firebase
+firebase-rahasia.json
+stats.tmp
+update_stats.log
+.claude/
+__pycache__/
+# Data statistik ada di Firebase; file lokal ini hanya untuk tes di laptop
+stats.json

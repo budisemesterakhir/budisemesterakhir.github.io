@@ -1,0 +1,78 @@
+// ============================================================
+//  EDIT FILE INI untuk mengganti teks, link, dan episode.
+//  Angka views / likes / followers TIDAK diisi di sini:
+//  angka itu diambil otomatis oleh update_stats.py -> stats.json
+// ============================================================
+
+const CONFIG = {
+  judul: "Skripsi Sebelum Kiamat",
+  tagline: "Serial animasi interaktif. Budi cuma mau lulus, tapi dunia keburu kiamat zombie. Kamu yang pilih: A atau B?",
+
+  saweriaUrl: "https://saweria.co/budisemesterakhir",
+
+  // Leaderboard donasi diambil otomatis oleh update_stats.py.
+  // Link widget (berisi stream key) disimpan di saweria-leaderboard-url.txt,
+  // bukan di sini, supaya tidak ikut terbuka di web.
+  tampilkanLeaderboard: true,
+
+  // Target dukungan (opsional). Isi seperti contoh di bawah kalau mau dipakai:
+  // targetSaweria: { untuk: "Produksi Episode 4", terkumpul: 0, target: 500000 },
+  targetSaweria: null,
+
+  // LIVE ONLINE: URL Firebase Realtime Database kamu (lihat SETUP-ONLINE.md), contoh:
+  // firebaseUrl: "https://skripsi-sebelum-kiamat-default-rtdb.asia-southeast1.firebasedatabase.app",
+  // URL ini aman ditaruh di web (hanya bisa dibaca). Kosongkan "" untuk pakai stats.json saja.
+  firebaseUrl: "https://skripsi-sebelum-kiamat-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+  // Seberapa sering halaman web membaca ulang stats.json (detik), dipakai kalau firebaseUrl kosong
+  refreshDetik: 1,
+
+  platform: [
+    {
+      id: "youtube",
+      nama: "YouTube Shorts",
+      akun: "@budisemesterakhir",
+      url: "https://www.youtube.com/@budisemesterakhir/shorts",
+      labelFollower: "Subscriber",
+    },
+    {
+      id: "tiktok",
+      nama: "TikTok",
+      akun: "@budisemesterakhir",
+      url: "https://www.tiktok.com/@budisemesterakhir",
+      labelFollower: "Follower",
+    },
+    {
+      id: "instagram",
+      nama: "Instagram Reels",
+      akun: "@budisemesterakhir",
+      url: "https://www.instagram.com/budisemesterakhir/reels/",
+      labelFollower: "Follower",
+    },
+  ],
+
+  // EPISODE GRATIS diambil OTOMATIS dari YouTube Shorts kamu.
+  // Syarat: judul video berisi "EP.<nomor>", contoh "... | EP.03".
+  // Upload episode baru -> otomatis muncul di web, tidak perlu edit apa-apa.
+
+  // ADEGAN 4: KOMIK
+  // status: "tersedia" | "preorder" | "habis"
+  // cover: link/nama file gambar sampul (misal "komik-vol1.jpg"); kosongkan "" untuk sampul kartun otomatis
+  // linkBeli: link toko (Saweria, Lynk.id, Karyakarsa, Shopee, Tokopedia, dll.)
+  komik: {
+    deskripsi: "Cerita Budi versi komik: adegan tambahan yang tidak ada di video.",
+    catatan: "Komik digital (PDF) dikirim ke email setelah pembayaran.",
+    produk: [
+      {
+        judul: "Skripsi Sebelum Kiamat Vol. 1",
+        label: "VOL.1",
+        seru: "KIAMAT!",
+        detail: "Komik digital · berisi EP.01–EP.02 + bonus cerita",
+        harga: 25000,
+        status: "preorder",
+        cover: "",
+        linkBeli: "https://saweria.co/budisemesterakhir",
+      },
+    ],
+  },
+};

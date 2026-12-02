@@ -1,0 +1,280 @@
+(function () {
+  const C = CONFIG;
+  const $ = (id) => document.getElementById(id);
+
+  const fmtCompact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
+  const fmtFull = new Intl.NumberFormat("id-ID");
+  const fmtRp = (n) => "Rp" + fmtFull.format(n);
+  const compact = (n) => fmtCompact.format(n);
+
+  const WARNA = { youtube: "var(--yt)", tiktok: "var(--tt)", instagram: "var(--ig)" };
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // Animasi angka dari nilai sebelumnya ke nilai baru
+  function animateTo(el, target) {
+    const from = Number(el.dataset.v || 0);
+    el.dataset.v = target;
+    if (reduceMotion || from === target || document.hidden) { el.textContent = compact(target); return; }
+    const dur = 1400, start = performance.now();
+    function tick(now) {
+      const t = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = compact(Math.round(from + (target - from) * eased));
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    if (from > 0 && target > from) {
+      el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+    }
+  }
+
+  function waktuLalu(iso) {
+    const d = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (!isFinite(d)) return "";
+    if (d < 3) return "baru saja";
+    if (d < 60) return Math.floor(d) + " detik lalu";
+    if (d < 3600) return Math.floor(d / 60) + " menit lalu";
+    if (d < 86400) return Math.floor(d / 3600) + " jam lalu";
+    return new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  // ---------- Teks umum
+  document.title = C.judul;
+  $("judul").textContent = C.judul;
+  $("judul-footer").textContent = C.judul;
+  $("tagline").textContent = C.tagline;
+  $("tahun").textContent = new Date().getFullYear();
+  $("btn-saweria-hero").href = C.saweriaUrl;
+  $("btn-saweria").href = C.saweriaUrl;
+
+  // ---------- Kartu platform (angka diisi oleh apply())
+  $("platforms").innerHTML = C.platform
+    .map((p) => `
+      <a class="platform" href="${esc(p.url)}" target="_blank" rel="noopener" style="--c:${WARNA[p.id] || "var(--toxic)"}">
+        <div class="platform-head">
+          <span class="dot"></span>
+          <span class="platform-name">${esc(p.nama)}</span>
+          <span class="platform-akun">${esc(p.akun)}</span>
+        </div>
+        <div class="platform-stats">
+          <div><div class="stat-label">Views</div><div class="stat-num" id="${p.id}-views">–</div></div>
+          <div><div class="stat-label">Likes</div><div class="stat-num" id="${p.id}-likes">–</div></div>
+          <div><div class="stat-label">${esc(p.labelFollower)}</div><div class="stat-num" id="${p.id}-followers">–</div></div>
+        </div>
+        <div class="share">
+          <div class="bar"><div class="bar-fill" id="${p.id}-bar"></div></div>
+          <div class="share-text" id="${p.id}-share"></div>
+        </div>
+      </a>`)
+    .join("");
+
+  // ---------- Terapkan data statistik
+  let lastUpdate = null;
+  function apply(stats) {
+    const P = stats.platform || {};
+    let views = 0, likes = 0, followers = 0;
+    for (const p of C.platform) {
+      const s = P[p.id] || {};
+      views += s.views || 0;
+      likes += s.likes || 0;
+      followers += s.followers || 0;
+    }
+    for (const p of C.platform) {
+      const s = P[p.id] || {};
+      animateTo($(`${p.id}-views`), s.views || 0);
+      animateTo($(`${p.id}-likes`), s.likes || 0);
+      animateTo($(`${p.id}-followers`), s.followers || 0);
+      const share = views ? ((s.views || 0) / views) * 100 : 0;
+      $(`${p.id}-bar`).style.width = share.toFixed(1) + "%";
+      $(`${p.id}-share`).textContent = `${share.toFixed(0)}% dari total views · ${(s.videos || []).length} video`;
+    }
+    animateTo($("total-views"), views);
+    animateTo($("total-likes"), likes);
+    animateTo($("total-followers"), followers);
+    $("total-views-exact").textContent = fmtFull.format(views) + " views";
+    $("total-likes-exact").textContent = fmtFull.format(likes) + " likes";
+    $("total-followers-exact").textContent = fmtFull.format(followers) + " orang mengikuti";
+    renderLeaderboard(stats.leaderboard);
+    renderEpisodes(stats.episode || []);
+    lastUpdate = stats.diperbarui;
+    showUpdated();
+  }
+
+  // Teks "diperbarui X detik lalu" + tanda kalau updater berhenti
+  function showUpdated() {
+    if (!lastUpdate) return;
+    $("update").textContent = "diperbarui " + waktuLalu(lastUpdate);
+    const lama = (Date.now() - new Date(lastUpdate).getTime()) / 1000 > 180;
+    document.querySelector(".live").classList.toggle("stale", lama);
+  }
+
+  function renderLeaderboard(lb) {
+    if (!C.tampilkanLeaderboard || !lb) return;
+    $("leaderboard").hidden = false;
+    if (lb.judul) $("leaderboard-judul").textContent = "🏆 " + lb.judul;
+    const list = lb.donatur || [];
+    $("leaderboard-list").innerHTML = list.length
+      ? list.map((d, i) => `<li><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(d.nama)}</span><span class="lb-amount">${fmtRp(d.jumlah)}</span></li>`).join("")
+      : `<li class="lb-empty">Belum ada pendukung. Jadilah yang pertama! 🧟</li>`;
+  }
+
+  // Baca stats.json; hanya render ulang kalau isinya berubah
+  let lastText = "", busy = false;
+  async function load() {
+    if (busy || document.hidden) return;
+    busy = true;
+    try {
+      const r = await fetch("stats.json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      const text = await r.text();
+      if (fbData) return; // data live dari Firebase sudah ada; jangan ditimpa data lama
+      if (text !== lastText) {
+        apply(JSON.parse(text));
+        lastText = text;
+      }
+    } catch (e) {
+      if (!lastUpdate) $("update").textContent = "data belum tersedia";
+    } finally {
+      busy = false;
+    }
+  }
+
+  // ---------- Sumber data
+  // 1) Firebase stream (live online): data didorong ke browser begitu updater mengirim.
+  // 2) Kalau stream gagal: baca Firebase lewat REST tiap 5 detik.
+  // 3) Tanpa Firebase: baca stats.json (lokal / ikut di-upload) tiap refreshDetik.
+  const FB = (C.firebaseUrl || "").replace(/\/+$/, "");
+  let fbData = null;
+
+  function setAtPath(obj, path, value) {
+    const keys = path.split("/").filter(Boolean);
+    if (!keys.length) return value;
+    obj = obj && typeof obj === "object" ? obj : {};
+    let cur = obj;
+    keys.slice(0, -1).forEach((k) => { cur[k] = cur[k] && typeof cur[k] === "object" ? cur[k] : {}; cur = cur[k]; });
+    if (value === null) delete cur[keys[keys.length - 1]];
+    else cur[keys[keys.length - 1]] = value;
+    return obj;
+  }
+
+  function applyFb() {
+    if (fbData && typeof fbData === "object") apply(fbData);
+  }
+
+  function startFirebase() {
+    let pollTimer = null, failures = 0;
+    const poll = async () => {
+      if (document.hidden) return;
+      try {
+        const r = await fetch(`${FB}/stats.json`, { cache: "no-store" });
+        const text = await r.text();
+        if (r.ok && text !== lastText) { lastText = text; fbData = JSON.parse(text); applyFb(); }
+      } catch (e) { /* coba lagi nanti */ }
+    };
+    const startPolling = () => {
+      if (pollTimer) return;
+      poll();
+      pollTimer = setInterval(poll, 5000);
+    };
+
+    if (!("EventSource" in window)) return startPolling();
+    const es = new EventSource(`${FB}/stats.json`);
+    const onMsg = (patch) => (ev) => {
+      failures = 0;
+      const msg = JSON.parse(ev.data);
+      if (patch) Object.entries(msg.data || {}).forEach(([k, v]) => { fbData = setAtPath(fbData, msg.path.replace(/\/$/, "") + "/" + k, v); });
+      else fbData = setAtPath(fbData, msg.path, msg.data);
+      applyFb();
+    };
+    es.addEventListener("put", onMsg(false));
+    es.addEventListener("patch", onMsg(true));
+    es.addEventListener("cancel", () => { es.close(); startPolling(); });
+    es.onerror = () => {
+      // EventSource menyambung ulang sendiri; kalau terus gagal, pindah ke polling
+      if (++failures >= 3 || es.readyState === EventSource.CLOSED) { es.close(); startPolling(); }
+    };
+  }
+
+  if (FB) {
+    startFirebase();
+    load(); // tampilkan stats.json dulu (kalau ada) sambil menunggu stream
+  } else {
+    load();
+    setInterval(load, (C.refreshDetik || 1) * 1000);
+    document.addEventListener("visibilitychange", load);
+  }
+  setInterval(showUpdated, 1000);
+
+  // ---------- Target Saweria (opsional)
+  if (C.targetSaweria && C.targetSaweria.target > 0) {
+    const t = C.targetSaweria;
+    const pct = Math.min((t.terkumpul / t.target) * 100, 100);
+    $("target").hidden = false;
+    $("target-untuk").textContent = t.untuk;
+    $("target-persen").textContent = pct.toFixed(0) + "%";
+    $("target-angka").textContent = `${fmtRp(t.terkumpul)} terkumpul dari ${fmtRp(t.target)}`;
+    requestAnimationFrame(() => ($("target-bar").style.width = pct.toFixed(1) + "%"));
+  }
+
+  // ---------- Episode (gratis = otomatis dari YouTube Shorts)
+  const pad = (n) => String(n).padStart(2, "0");
+  let lastEpKey = null;
+
+  function renderEpisodes(list) {
+    const key = JSON.stringify(list.map((e) => [e.nomor, e.judul, e.url, e.views, e.likes]));
+    if (key === lastEpKey) return;
+    lastEpKey = key;
+
+    const cards = list.map((e) => `
+      <div class="ep">
+        <span class="badge badge-gratis">Gratis</span>
+        <span class="ep-num">EP.${pad(e.nomor)}</span>
+        <a class="ep-thumb" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Tonton episode ${e.nomor} di YouTube Shorts"
+           style="background-image:url('${esc(e.thumbnail)}')"><span class="play"></span></a>
+        <div class="ep-body">
+          <div class="ep-title">${esc(e.judul)}</div>
+          <div class="ep-stats"><span>👁 ${compact(e.views || 0)}</span><span>♥ ${compact(e.likes || 0)}</span></div>
+          <a class="btn btn-blue" href="${esc(e.url)}" target="_blank" rel="noopener">Tonton di YouTube Shorts</a>
+        </div>
+      </div>`);
+
+    $("episodes").innerHTML = cards.length
+      ? cards.join("")
+      : `<p class="muted">Belum ada video. Episode muncul di sini setelah tayang di YouTube Shorts.</p>`;
+  }
+
+  // ---------- Komik (Adegan 4)
+  const K = C.komik;
+  if (K && K.produk && K.produk.length) {
+    $("komik").hidden = false;
+    if (K.deskripsi) $("komik-desc").textContent = K.deskripsi;
+    $("komik-list").innerHTML = K.produk
+      .map((p, i) => `
+      <div class="comic">
+        <div class="comic-cover ${p.cover ? "has-img" : ""}" ${p.cover ? `style="background-image:url('${esc(p.cover)}')"` : ""}>
+          ${p.cover ? "" : `
+            <span class="cc-series">${esc(C.judul)}</span>
+            <span class="cc-vol">${esc(p.label || "VOL." + (i + 1))}</span>
+            <span class="cc-boom">${esc(p.seru || "KIAMAT!")}</span>`}
+          ${p.status === "preorder" ? `<span class="comic-flag">PRE-ORDER</span>` : ""}
+          ${p.status === "habis" ? `<span class="comic-flag flag-out">HABIS</span>` : ""}
+        </div>
+        <div class="comic-body">
+          <div class="ep-title">${esc(p.judul)}</div>
+          ${p.detail ? `<p class="ep-meta">${esc(p.detail)}</p>` : ""}
+          <div class="comic-buy">
+            <span class="ep-price">${fmtRp(p.harga)}</span>
+            ${p.status === "habis"
+              ? `<span class="btn btn-ghost disabled">Stok Habis</span>`
+              : `<a class="btn btn-red" href="${esc(p.linkBeli)}" target="_blank" rel="noopener">${p.status === "preorder" ? "Pre-order" : "Beli Komik"}</a>`}
+          </div>
+        </div>
+      </div>`)
+      .join("");
+    if (K.catatan) $("komik-note").textContent = K.catatan;
+  }
+})();
