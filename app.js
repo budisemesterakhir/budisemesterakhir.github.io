@@ -201,7 +201,7 @@
 
   if (FB) {
     startFirebase();
-    load(); // tampilkan stats.json dulu (kalau ada) sambil menunggu stream
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) load(); // di laptop: tampilkan stats.json dulu
   } else {
     load();
     setInterval(load, (C.refreshDetik || 1) * 1000);
