@@ -285,4 +285,34 @@
       .join("");
     if (K.catatan) $("komik-note").textContent = K.catatan;
   }
+
+  // ---------- Adegan 3 & 4: geser ke kanan kalau kartunya tidak muat
+  document.querySelectorAll(".rail-wrap").forEach((wrap) => {
+    const rail = wrap.querySelector(".rail");
+    const prev = wrap.querySelector(".rail-prev");
+    const next = wrap.querySelector(".rail-next");
+    const hint = wrap.querySelector(".rail-hint");
+    const update = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      const bisa = max > 8;
+      prev.hidden = !bisa || rail.scrollLeft <= 8;
+      next.hidden = !bisa || rail.scrollLeft >= max - 8;
+      hint.hidden = !bisa || rail.scrollLeft > 8;
+    };
+    const step = (arah) => {
+      // geser sebanyak kartu yang kelihatan penuh (minimal 1 kartu)
+      const card = rail.firstElementChild;
+      const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      const lebar = card ? card.getBoundingClientRect().width + gap : rail.clientWidth;
+      const jumlah = Math.max(1, Math.floor(rail.clientWidth / lebar));
+      rail.scrollBy({ left: arah * jumlah * lebar, behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    rail.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    new MutationObserver(update).observe(rail, { childList: true });
+    if ("ResizeObserver" in window) new ResizeObserver(update).observe(rail);
+    update();
+  });
 })();

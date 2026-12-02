@@ -403,6 +403,44 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
 .ep-stats { display: flex; gap: 12px; color: var(--muted); font-weight: 800; font-size: 0.85rem; }
 
+/* ---------- RAIL: kartu berjajar, geser ke kanan kalau tidak muat ---------- */
+.rail-wrap { position: relative; }
+.rail-wrap .rail {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  /* ruang untuk bayangan kartu supaya tidak terpotong */
+  padding: 4px 12px 18px 4px;
+  margin: -4px -12px 0 -4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--yellow) var(--night-2);
+}
+.rail::-webkit-scrollbar { height: 12px; }
+.rail::-webkit-scrollbar-track { background: var(--night-2); border: 3px solid var(--ink); border-radius: 999px; }
+.rail::-webkit-scrollbar-thumb { background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; }
+.rail > .ep { flex: 0 0 236px; scroll-snap-align: start; }
+.rail > .comic { flex: 0 0 270px; scroll-snap-align: start; }
+.rail > p { flex: 1 1 100%; }
+.rail-btn {
+  position: absolute; top: 40%; z-index: 3;
+  width: 48px; height: 48px; display: grid; place-items: center;
+  font-family: "Lilita One", sans-serif; font-size: 2rem; line-height: 1; padding-bottom: 4px;
+  color: var(--ink); background: var(--yellow);
+  border: var(--outline); border-radius: 50%; box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+}
+.rail-btn:hover { transform: scale(1.08); }
+.rail-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.rail-btn[hidden] { display: none; }
+.rail-prev { left: -14px; }
+.rail-next { right: -14px; }
+.rail-hint { color: var(--yellow); font-weight: 800; font-size: 0.85rem; margin-top: 4px; }
+.rail-hint[hidden] { display: none; }
+
 /* ---------- LIVE: updater berhenti ---------- */
 .live.stale { color: var(--muted); }
 .live.stale .live-dot { background: #777; animation: none; }
@@ -480,7 +518,8 @@ footer p:last-child { color: #f0d9c8; }
 
 /* ---------- Responsif ---------- */
 @media (max-width: 820px) {
-  .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 28px; text-align: center; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 40px; gap: 28px; text-align: center; }
+  .hero-text { min-width: 0; width: 100%; }
   .hero-text { display: flex; flex-direction: column; align-items: center; }
   .tagline { margin: 0 auto; }
   .choices { justify-content: center; }
@@ -490,6 +529,17 @@ footer p:last-child { color: #f0d9c8; }
   .saweria { padding: 28px 16px; }
   .platform-stats .stat-num { font-size: 1.2rem; }
   .choice { flex: 1 1 100%; }
+  .hero { padding: 28px 16px 28px; }
+  main { padding: 0 16px; }
+  .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .scenes .choice { padding: 7px 8px 7px 7px; gap: 8px; font-size: 0.92rem; }
+  .scenes .choice-letter { width: 34px; height: 34px; font-size: 1.25rem; }
+  .rail-wrap .rail { gap: 14px; }
+  .rail > .ep { flex-basis: 64vw; max-width: 240px; }
+  .rail > .comic { flex-basis: 78vw; max-width: 290px; }
+  .rail-btn { width: 40px; height: 40px; font-size: 1.6rem; }
+  .rail-prev { left: -8px; }
+  .rail-next { right: -8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
