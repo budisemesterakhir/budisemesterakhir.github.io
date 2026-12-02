@@ -27,6 +27,8 @@
       if (t < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
+    // cadangan: kalau browser menahan animasi (tab di latar, hemat baterai), tetap tampilkan angka akhirnya
+    setTimeout(() => { if (Number(el.dataset.v) === target) el.textContent = compact(target); }, dur + 400);
     if (from > 0 && target > from) {
       el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
     }
