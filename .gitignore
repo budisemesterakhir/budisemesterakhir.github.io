@@ -1,6 +1,9 @@
 # Rahasia: link widget Saweria berisi stream key
 saweria-leaderboard-url.txt
 saweria-milestone-url.txt
+saweria-alert-url.txt
+# Contoh pesan donasi mentah (nama & pesan donatur), hanya untuk dicek di laptop
+saweria-alert-contoh.log
 # Rahasia: kunci tulis Firebase
 firebase-rahasia.json
 stats.tmp

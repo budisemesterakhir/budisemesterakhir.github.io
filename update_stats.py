@@ -10,13 +10,18 @@ yang sudah terpasang di Windows.
 Kalau satu platform gagal, angka lamanya dipakai (tidak jadi 0).
 """
 
+import base64
 import html
 import json
 import os
+import queue
 import re
 import socket
+import ssl
+import struct
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -251,6 +256,206 @@ def milestone() -> dict:
     return {"judul": judul, "terkumpul": angka(m.group(1)), "target": angka(m.group(2))}
 
 
+# ---------------------------------------------------------------- Saweria: donasi terbaru (alert)
+# Widget alert Saweria tidak punya riwayat: donasi dikirim langsung lewat WebSocket
+# wss://events.saweria.co/stream?streamKey=... saat terjadi. Updater ikut tersambung
+# (sama seperti widget di OBS) dan menyimpan beberapa donasi terbaru.
+ALERT_URL_FILE = ROOT / "saweria-alert-url.txt"
+ALERT_SAMPLE = ROOT / "saweria-alert-contoh.log"   # contoh pesan mentah (lokal, tidak di-upload)
+DONASI_MAKS = 3
+alert_queue: "queue.Queue[dict]" = queue.Queue()
+
+
+class MiniWebSocket:
+    """Klien WebSocket kecil (tanpa paket tambahan), cukup untuk menerima pesan teks."""
+
+    def __init__(self, url: str, timeout: float = 30):
+        u = urllib.parse.urlsplit(url)
+        host, port = u.hostname, u.port or 443
+        path = u.path + ("?" + u.query if u.query else "")
+        raw = socket.create_connection((host, port), timeout=timeout)
+        self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=host)
+        self.sock.settimeout(timeout)
+        key = base64.b64encode(os.urandom(16)).decode()
+        req = (f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\n"
+               f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n"
+               f"Origin: https://saweria.co\r\nUser-Agent: {UA}\r\n\r\n")
+        self.sock.sendall(req.encode())
+        self.buf = b""
+        while b"\r\n\r\n" not in self.buf:
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise ConnectionError("koneksi ditutup saat handshake")
+            self.buf += chunk
+        head, self.buf = self.buf.split(b"\r\n\r\n", 1)
+        status = head.split(b"\r\n", 1)[0]
+        if b" 101" not in status:
+            raise ConnectionError(f"handshake ditolak: {status.decode(errors='ignore')}")
+
+    def _read(self, n: int) -> bytes:
+        while len(self.buf) < n:
+            chunk = self.sock.recv(65536)
+            if not chunk:
+                raise ConnectionError("koneksi ditutup")
+            self.buf += chunk
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def send(self, opcode: int, payload: bytes = b"") -> None:
+        mask = os.urandom(4)
+        n = len(payload)
+        head = bytes([0x80 | opcode])
+        if n < 126:
+            head += bytes([0x80 | n])
+        elif n < 65536:
+            head += bytes([0x80 | 126]) + struct.pack(">H", n)
+        else:
+            head += bytes([0x80 | 127]) + struct.pack(">Q", n)
+        body = bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
+        self.sock.sendall(head + mask + body)
+
+    def recv_text(self):
+        """Kembalikan satu pesan teks. Ping dibalas otomatis. None kalau timeout."""
+        parts, first_op = [], None
+        while True:
+            try:
+                b1, b2 = self._read(2)
+            except socket.timeout:
+                if parts:
+                    raise
+                return None
+            fin, op = b1 & 0x80, b1 & 0x0F
+            n = b2 & 0x7F
+            if n == 126:
+                n = struct.unpack(">H", self._read(2))[0]
+            elif n == 127:
+                n = struct.unpack(">Q", self._read(8))[0]
+            mask = self._read(4) if b2 & 0x80 else None
+            data = self._read(n)
+            if mask:
+                data = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+            if op == 0x9:          # ping
+                self.send(0xA, data)
+                continue
+            if op == 0xA:          # pong
+                continue
+            if op == 0x8:          # close
+                raise ConnectionError("server menutup koneksi")
+            if op in (0x1, 0x2):
+                first_op = op
+            parts.append(data)
+            if fin:
+                return b"".join(parts).decode("utf-8", "ignore") if first_op == 0x1 else None
+
+    def close(self):
+        try:
+            self.send(0x8)
+        except Exception:
+            pass
+        try:
+            self.sock.close()
+        except Exception:
+            pass
+
+
+def _simpan_contoh(text: str) -> None:
+    try:
+        lama = ALERT_SAMPLE.read_text(encoding="utf-8").splitlines() if ALERT_SAMPLE.exists() else []
+        lama.append(f"{datetime.now():%Y-%m-%d %H:%M:%S}  {text[:4000]}")
+        ALERT_SAMPLE.write_text("\n".join(lama[-10:]) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+
+def donasi_dari_pesan(text: str) -> list:
+    """Ambil daftar donasi dari satu pesan WebSocket Saweria."""
+    try:
+        msg = json.loads(text)
+    except ValueError:
+        return []
+    if not isinstance(msg, dict) or msg.get("type") in ("action", "queue"):
+        return []
+    out = []
+    for d in msg.get("data") or []:
+        if not isinstance(d, dict) or "amount" not in d:
+            continue
+        try:
+            jumlah = int(float(str(d.get("amount")).replace(",", "")))
+        except ValueError:
+            continue
+        nama = "Seseorang" if d.get("is_name_flagged") else (str(d.get("donator") or "").strip() or "Seseorang")
+        pesan = "" if d.get("is_message_flagged") else str(d.get("message") or "").strip()
+        out.append({
+            "id": str(d.get("id") or f"{nama}-{jumlah}-{pesan}")[:80],
+            "nama": nama[:60],
+            "jumlah": jumlah,
+            "mataUang": str(d.get("currency") or "IDR"),
+            "pesan": pesan[:280],
+            "waktu": now_iso(),
+        })
+    return out
+
+
+def alert_listener() -> None:
+    """Thread: tetap tersambung ke Saweria dan masukkan donasi baru ke antrean."""
+    tunggu = 5
+    pernah_gagal = None
+    while True:
+        try:
+            if not ALERT_URL_FILE.exists():
+                raise RuntimeError("saweria-alert-url.txt tidak ada")
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(ALERT_URL_FILE.read_text(encoding="utf-8").strip()).query)
+            key = (q.get("streamKey") or [""])[0]
+            if not key:
+                raise RuntimeError("streamKey tidak ada di saweria-alert-url.txt")
+            ws = MiniWebSocket("wss://events.saweria.co/stream?streamKey=" + urllib.parse.quote(key))
+            log("alert     OK   tersambung ke Saweria (menunggu donasi)")
+            pernah_gagal, tunggu = None, 5
+            terakhir = time.monotonic()
+            try:
+                while True:
+                    text = ws.recv_text()
+                    if text is None:
+                        # tidak ada pesan: kirim ping supaya koneksi tetap hidup
+                        if time.monotonic() - terakhir > 25:
+                            ws.send(0x9, b"hi")
+                            terakhir = time.monotonic()
+                        continue
+                    terakhir = time.monotonic()
+                    donasi = donasi_dari_pesan(text)
+                    if donasi:
+                        _simpan_contoh(text)
+                    for d in donasi:
+                        alert_queue.put(d)
+            finally:
+                ws.close()
+        except Exception as e:  # noqa: BLE001
+            if str(e) != pernah_gagal:
+                log(f"alert     GAGAL {e!r} (sambung ulang dalam {tunggu} detik)")
+                pernah_gagal = str(e)
+            time.sleep(tunggu)
+            tunggu = min(tunggu * 2, 120)
+
+
+def ambil_donasi_baru(state: dict) -> bool:
+    """Pindahkan donasi dari antrean ke state. True kalau ada yang baru."""
+    baru = False
+    daftar = state.get("donasiTerbaru") or []
+    while True:
+        try:
+            d = alert_queue.get_nowait()
+        except queue.Empty:
+            break
+        if any(x.get("id") == d["id"] for x in daftar):
+            continue
+        daftar.insert(0, d)
+        baru = True
+        log(f"alert     BARU {d['nama']} Rp{d['jumlah']:,}")
+    if baru:
+        state["donasiTerbaru"] = daftar[:DONASI_MAKS]
+    return baru
+
+
 # ---------------------------------------------------------------- main
 def log(msg: str) -> None:
     line = f"{datetime.now():%Y-%m-%d %H:%M:%S}  {msg}"
@@ -452,6 +657,7 @@ def main() -> int:
 
     _lock = single_instance()  # noqa: F841  (dipegang selama proses hidup)
     log("loop      mulai (" + ", ".join(f"{k} {v}s" for k, v in INTERVAL.items()) + ")")
+    threading.Thread(target=alert_listener, name="saweria-alert", daemon=True).start()
     next_run = {k: 0.0 for k in SOURCES}
     last_push = 0.0
     while True:
@@ -461,6 +667,9 @@ def main() -> int:
             next_run[key] = time.monotonic() + INTERVAL[key]
             save_state(state)  # simpan per sumber, supaya web langsung dapat angka baru
             fb.publish(state)  # kirim ke Firebase kalau berubah (atau tiap 60 detik)
+        if ambil_donasi_baru(state):
+            save_state(state)
+            fb.publish(state, force=True)  # donasi baru: langsung kirim ke web
         fb.publish(state)
         if do_push and time.monotonic() - last_push >= PUSH_INTERVAL:
             push()

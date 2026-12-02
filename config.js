@@ -22,6 +22,11 @@ const CONFIG = {
   // Target diubah di pengaturan milestone Saweria; judul di web memakai teks di bawah ini.
   milestone: { tampilkan: true, judul: "Bantuan untuk Budi!" },
 
+  // SAWER TERBARU (Adegan 2): 3 donasi terbaru dari alert Saweria, otomatis & live.
+  // Link widget alert (berisi stream key) disimpan di saweria-alert-url.txt, bukan di sini.
+  // Nama/pesan yang disensor Saweria tetap disembunyikan di web.
+  donasiTerbaru: { tampilkan: true, maks: 3 },
+
   // LIVE ONLINE: URL Firebase Realtime Database kamu (lihat SETUP-ONLINE.md), contoh:
   // firebaseUrl: "https://skripsi-sebelum-kiamat-default-rtdb.asia-southeast1.firebasedatabase.app",
   // URL ini aman ditaruh di web (hanya bisa dibaca). Kosongkan "" untuk pakai stats.json saja.

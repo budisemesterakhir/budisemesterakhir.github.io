@@ -111,6 +111,7 @@
     $("total-followers-exact").textContent = fmtFull.format(followers) + " orang mengikuti";
     renderLeaderboard(stats.leaderboard);
     renderMilestone(stats.milestone);
+    renderDonasi(stats.donasiTerbaru);
     renderEpisodes(stats.episode || []);
     lastUpdate = stats.diperbarui;
     showUpdated();
@@ -140,6 +141,43 @@
     $("milestone").classList.toggle("ms-done", pct >= 100);
     requestAnimationFrame(() => ($("milestone-bar").style.width = pct.toFixed(2) + "%"));
   }
+
+  // ---------- Sawer terbaru (Adegan 2)
+  const DT = C.donasiTerbaru || {};
+  let donasiKey = null, donasiPertama = true;
+  function waktuDonasi(iso) {
+    const d = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (!isFinite(d)) return "";
+    if (d < 60) return "baru saja";
+    if (d < 3600) return Math.floor(d / 60) + " menit lalu";
+    if (d < 86400) return Math.floor(d / 3600) + " jam lalu";
+    return Math.floor(d / 86400) + " hari lalu";
+  }
+  function renderDonasi(list) {
+    const tampil = DT.tampilkan !== false;
+    $("donasi").hidden = !tampil;
+    if (!tampil) return;
+    const items = (Array.isArray(list) ? list : Object.values(list || {})).slice(0, DT.maks || 3);
+    const key = JSON.stringify(items.map((d) => d.id));
+    const lamaIds = donasiKey ? JSON.parse(donasiKey) : [];
+    if (key !== donasiKey) {
+      $("donasi-list").innerHTML = items.length
+        ? items.map((d) => `
+          <li class="donasi-item${!donasiPertama && !lamaIds.includes(d.id) ? " donasi-baru" : ""}">
+            <div class="donasi-top">
+              <span class="donasi-nama">${esc(d.nama || "Seseorang")}</span>
+              <span class="donasi-jumlah">${d.mataUang && d.mataUang !== "IDR" ? esc(d.mataUang) + " " + fmtFull.format(d.jumlah || 0) : fmtRp(d.jumlah || 0)}</span>
+            </div>
+            ${d.pesan ? `<p class="donasi-pesan">"${esc(d.pesan)}"</p>` : ""}
+            <span class="donasi-waktu" data-waktu="${esc(d.waktu || "")}">${waktuDonasi(d.waktu)}</span>
+          </li>`).join("")
+        : `<li class="donasi-kosong">Belum ada sawer. Jadilah yang pertama bantu Budi!</li>`;
+      donasiKey = key;
+      donasiPertama = false;
+    }
+  }
+  // perbarui tulisan "x menit lalu" tiap 30 detik
+  setInterval(() => document.querySelectorAll(".donasi-waktu").forEach((el) => (el.textContent = waktuDonasi(el.dataset.waktu))), 30000);
 
   function renderLeaderboard(lb) {
     const list = ((lb && lb.donatur) || [])
