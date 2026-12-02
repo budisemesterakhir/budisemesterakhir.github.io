@@ -57,9 +57,12 @@
     .map((p) => `
       <a class="platform" href="${esc(p.url)}" target="_blank" rel="noopener" style="--c:${WARNA[p.id] || "var(--toxic)"}">
         <div class="platform-head">
-          <span class="dot"></span>
-          <span class="platform-name">${esc(p.nama)}</span>
-          <span class="platform-akun">${esc(p.akun)}</span>
+          <span class="platform-icon" aria-hidden="true">${esc(({ youtube: "YT", tiktok: "TT", instagram: "IG" })[p.id] || p.nama.charAt(0))}</span>
+          <span class="platform-id">
+            <span class="platform-name">${esc(p.nama)}</span>
+            <span class="platform-akun">${esc(p.akun)}</span>
+          </span>
+          <span class="platform-go" aria-hidden="true">↗</span>
         </div>
         <div class="platform-stats">
           <div><div class="stat-label">Views</div><div class="stat-num" id="${p.id}-views">–</div></div>
