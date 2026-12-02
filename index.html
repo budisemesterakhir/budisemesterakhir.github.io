@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Comic+Neue:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=17" />
+  <link rel="stylesheet" href="style.css?v=18" />
 </head>
 <body>
   <div class="rain" aria-hidden="true"></div>
@@ -175,6 +175,10 @@
         <h2>Episode</h2>
         <p class="muted">Semua episode yang sudah tayang di YouTube Shorts muncul di sini otomatis.</p>
       </div>
+      <div class="picker" id="ep-picker" role="group" aria-label="Pilih episode" hidden>
+        <span class="picker-label">Pilih episode:</span>
+        <div class="picker-chips"></div>
+      </div>
       <div class="rail-wrap">
         <button class="rail-btn rail-prev" type="button" aria-label="Geser episode ke kiri" hidden>‹</button>
         <div class="episodes rail" id="episodes"></div>
@@ -189,6 +193,10 @@
         <span class="scene-tag">Adegan 4</span>
         <h2>Komik Skripsi Sebelum Kiamat</h2>
         <p class="muted" id="komik-desc"></p>
+      </div>
+      <div class="picker" id="komik-picker" role="group" aria-label="Pilih volume" hidden>
+        <span class="picker-label">Pilih volume:</span>
+        <div class="picker-chips"></div>
       </div>
       <div class="rail-wrap">
         <button class="rail-btn rail-prev" type="button" aria-label="Geser komik ke kiri" hidden>‹</button>
@@ -206,7 +214,7 @@
     <p>© <span id="tahun"></span> <span id="judul-footer"></span></p>
   </footer>
 
-  <script src="config.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+  <script src="config.js?v=18"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

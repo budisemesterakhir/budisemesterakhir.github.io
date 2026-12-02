@@ -225,6 +225,56 @@
     requestAnimationFrame(() => ($("target-bar").style.width = pct.toFixed(1) + "%"));
   }
 
+  // ---------- Pilihan episode / volume: klik -> kartunya digeser ke depan
+  const pickerSiap = new Set();
+  function buildPicker(pickerId, railId, labels) {
+    const picker = $(pickerId), rail = $(railId);
+    const chips = picker.querySelector(".picker-chips");
+    picker.hidden = !labels.length;
+    chips.innerHTML = labels
+      .map((l, i) => `<button type="button" class="chip${i === 0 ? " active" : ""}" data-i="${i}" aria-pressed="${i === 0}">${esc(l)}</button>`)
+      .join("");
+    if (pickerSiap.has(pickerId)) return;
+    pickerSiap.add(pickerId);
+
+    const setActive = (i) => {
+      chips.querySelectorAll(".chip").forEach((c, n) => {
+        c.classList.toggle("active", n === i);
+        c.setAttribute("aria-pressed", n === i);
+      });
+      const chip = chips.children[i];
+      if (chip) chips.scrollTo({ left: chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2, behavior: "smooth" });
+    };
+    chips.addEventListener("click", (ev) => {
+      const chip = ev.target.closest(".chip");
+      if (!chip) return;
+      const i = Number(chip.dataset.i);
+      const card = rail.children[i];
+      if (!card) return;
+      setActive(i);
+      rail.scrollBy({ left: card.getBoundingClientRect().left - rail.getBoundingClientRect().left - 4, behavior: reduceMotion ? "auto" : "smooth" });
+      card.classList.remove("picked"); void card.offsetWidth; card.classList.add("picked");
+      if (card.getBoundingClientRect().top < 0 || card.getBoundingClientRect().bottom > innerHeight)
+        picker.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+    // saat digeser manual, tombol yang aktif ikut menyesuaikan
+    let t;
+    rail.addEventListener("scroll", () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const kiri = rail.getBoundingClientRect().left;
+        let best = 0, jarak = Infinity;
+        [...rail.children].forEach((c, n) => {
+          const d = Math.abs(c.getBoundingClientRect().left - kiri);
+          if (d < jarak) { jarak = d; best = n; }
+        });
+        // di ujung kanan: pilih kartu terakhir
+        if (rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 8) best = rail.children.length - 1;
+        setActive(best);
+      }, 120);
+    }, { passive: true });
+  }
+
   // ---------- Episode (gratis = otomatis dari YouTube Shorts)
   const pad = (n) => String(n).padStart(2, "0");
   let lastEpKey = null;
@@ -250,6 +300,7 @@
     $("episodes").innerHTML = cards.length
       ? cards.join("")
       : `<p class="muted">Belum ada video. Episode muncul di sini setelah tayang di YouTube Shorts.</p>`;
+    buildPicker("ep-picker", "episodes", list.map((e) => `EP.${pad(e.nomor)}`));
   }
 
   // ---------- Komik (Adegan 4)
@@ -286,6 +337,7 @@
       </div>`)
       .join("");
     if (K.catatan) $("komik-note").textContent = K.catatan;
+    buildPicker("komik-picker", "komik-list", K.produk.map((p, i) => p.label || "VOL." + (i + 1)));
   }
 
   // ---------- Adegan 3 & 4: geser ke kanan kalau kartunya tidak muat
