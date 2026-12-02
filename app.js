@@ -71,21 +71,6 @@
       </a>`)
     .join("");
 
-  // ---------- Adegan 5: tombol follow
-  const AJAK = { youtube: "Subscribe", tiktok: "Follow", instagram: "Follow" };
-  const IKON = { youtube: "YT", tiktok: "TT", instagram: "IG" };
-  $("follows").innerHTML = C.platform
-    .map((p) => `
-      <a class="follow" href="${esc(p.url)}" target="_blank" rel="noopener" style="--c:${WARNA[p.id] || "var(--a-blue)"}">
-        <span class="follow-icon">${esc(IKON[p.id] || p.nama.charAt(0))}</span>
-        <span class="follow-text">
-          <span class="follow-name">${esc(p.nama)}</span>
-          <span class="follow-akun">${esc(p.akun)}</span>
-        </span>
-        <span class="follow-cta">${esc(AJAK[p.id] || "Follow")}</span>
-      </a>`)
-    .join("");
-
   // ---------- Terapkan data statistik
   let lastUpdate = null;
   function apply(stats) {
@@ -290,7 +275,7 @@
             <span class="ep-price">${fmtRp(p.harga)}</span>
             ${p.status === "habis"
               ? `<span class="btn btn-ghost disabled">Stok Habis</span>`
-              : `<a class="btn btn-red" href="${esc(p.linkBeli)}" target="_blank" rel="noopener">${p.status === "preorder" ? "Pre-order" : "Beli Komik"}</a>`}
+              : `<a class="btn btn-red" href="${esc(p.linkBeli)}" target="_blank" rel="noopener">${p.status === "preorder" ? "Pre-order di Saweria" : "Beli di Saweria"}</a>`}
           </div>
         </div>
       </div>`)

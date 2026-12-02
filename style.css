@@ -146,31 +146,8 @@ header, main, footer { position: relative; z-index: 1; }
 .scene-3 { background: var(--b-red); }
 .scene-4 { background: var(--yellow); color: var(--ink); }
 .scene-4 .choice-letter { background: rgba(255, 255, 255, 0.45); }
-.scene-5 { background: #7b4bc4; }
 .choice[hidden] { display: none; }
 
-/* Adegan 5: Ikuti Budi */
-.follows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-.follow {
-  display: flex; align-items: center; gap: 14px;
-  padding: 16px 18px; text-decoration: none; color: #fff;
-  background: var(--room); border: var(--outline); border-radius: var(--radius);
-  box-shadow: var(--pop); transition: transform 0.12s, box-shadow 0.12s;
-}
-.follow:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
-.follow:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
-.follow-icon {
-  width: 52px; height: 52px; flex: none; display: grid; place-items: center;
-  background: var(--c); border: 3px solid var(--ink); border-radius: 14px;
-  font-family: "Lilita One", sans-serif; font-size: 1.3rem; color: #fff; text-shadow: 2px 2px 0 var(--ink);
-}
-.follow-text { display: flex; flex-direction: column; min-width: 0; }
-.follow-name { font-family: "Lilita One", sans-serif; font-size: 1.25rem; }
-.follow-akun { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
-.follow-cta {
-  margin-left: auto; flex: none; background: var(--c); border: 3px solid var(--ink); border-radius: 10px;
-  padding: 6px 12px; font-weight: 900; font-size: 0.85rem; box-shadow: 2px 2px 0 var(--ink); text-shadow: 1px 1px 0 var(--ink);
-}
 .choice-letter {
   font-family: "Lilita One", sans-serif;
   font-size: 1.7rem;

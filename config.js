@@ -63,7 +63,7 @@ const CONFIG = {
   // linkBeli: link toko (Saweria, Lynk.id, Karyakarsa, Shopee, Tokopedia, dll.)
   komik: {
     deskripsi: "Cerita Budi versi komik: adegan tambahan yang tidak ada di video.",
-    catatan: "Komik digital (PDF) dikirim ke email setelah pembayaran.",
+    catatan: "Pembelian komik lewat Saweria. Klik tombol di atas, lalu selesaikan pembayaran di halaman Saweria.",
     produk: [
       {
         judul: "Skripsi Sebelum Kiamat Vol. 1",
