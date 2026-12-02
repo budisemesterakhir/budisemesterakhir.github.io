@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Comic+Neue:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
 </head>
 <body>
   <div class="rain" aria-hidden="true"></div>
@@ -175,9 +175,19 @@
         <h2>Episode</h2>
         <p class="muted">Semua episode yang sudah tayang di YouTube Shorts muncul di sini otomatis.</p>
       </div>
-      <div class="picker" id="ep-picker" role="group" aria-label="Pilih episode" hidden>
-        <span class="picker-label">Pilih episode:</span>
-        <div class="picker-chips"></div>
+      <div class="picker" id="ep-picker" hidden>
+        <button type="button" class="pick-btn" aria-haspopup="true" aria-expanded="false">
+          <span class="pick-icon" aria-hidden="true">☰</span> Pilih Episode
+          <span class="pick-current"></span>
+          <span class="pick-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="pick-menu" role="dialog" aria-label="Pilih episode" hidden>
+          <div class="pick-head">
+            <span>Pilih episode</span>
+            <button type="button" class="pick-close" aria-label="Tutup">×</button>
+          </div>
+          <div class="pick-list" role="list"></div>
+        </div>
       </div>
       <div class="rail-wrap">
         <button class="rail-btn rail-prev" type="button" aria-label="Geser episode ke kiri" hidden>‹</button>
@@ -194,9 +204,19 @@
         <h2>Komik Skripsi Sebelum Kiamat</h2>
         <p class="muted" id="komik-desc"></p>
       </div>
-      <div class="picker" id="komik-picker" role="group" aria-label="Pilih volume" hidden>
-        <span class="picker-label">Pilih volume:</span>
-        <div class="picker-chips"></div>
+      <div class="picker" id="komik-picker" hidden>
+        <button type="button" class="pick-btn" aria-haspopup="true" aria-expanded="false">
+          <span class="pick-icon" aria-hidden="true">☰</span> Pilih Volume
+          <span class="pick-current"></span>
+          <span class="pick-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="pick-menu" role="dialog" aria-label="Pilih volume" hidden>
+          <div class="pick-head">
+            <span>Pilih volume</span>
+            <button type="button" class="pick-close" aria-label="Tutup">×</button>
+          </div>
+          <div class="pick-list" role="list"></div>
+        </div>
       </div>
       <div class="rail-wrap">
         <button class="rail-btn rail-prev" type="button" aria-label="Geser komik ke kiri" hidden>‹</button>
@@ -209,12 +229,14 @@
 
   </main>
 
+  <div class="pick-backdrop" hidden></div>
+
   <footer>
     <p class="subtitle subtitle-inline">"Bersambung..."</p>
     <p>© <span id="tahun"></span> <span id="judul-footer"></span></p>
   </footer>
 
-  <script src="config.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="config.js?v=19"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

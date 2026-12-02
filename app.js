@@ -225,54 +225,109 @@
     requestAnimationFrame(() => ($("target-bar").style.width = pct.toFixed(1) + "%"));
   }
 
-  // ---------- Pilihan episode / volume: klik -> kartunya digeser ke depan
-  const pickerSiap = new Set();
-  function buildPicker(pickerId, railId, labels) {
-    const picker = $(pickerId), rail = $(railId);
-    const chips = picker.querySelector(".picker-chips");
-    picker.hidden = !labels.length;
-    chips.innerHTML = labels
-      .map((l, i) => `<button type="button" class="chip${i === 0 ? " active" : ""}" data-i="${i}" aria-pressed="${i === 0}">${esc(l)}</button>`)
-      .join("");
-    if (pickerSiap.has(pickerId)) return;
-    pickerSiap.add(pickerId);
+  // ---------- Tombol "Pilih": buka tab pilihan episode / volume, klik -> kartunya digeser ke depan
+  const backdrop = document.querySelector(".pick-backdrop");
+  const hp = window.matchMedia("(max-width: 560px)");
+  let menuTerbuka = null;
+  function tutupMenu() {
+    if (!menuTerbuka) return;
+    menuTerbuka.menu.hidden = true;
+    menuTerbuka.btn.setAttribute("aria-expanded", "false");
+    // kembalikan tab pilihan ke tempat asalnya
+    if (menuTerbuka.menu.parentElement !== menuTerbuka.picker) menuTerbuka.picker.appendChild(menuTerbuka.menu);
+    backdrop.hidden = true;
+    document.body.style.overflow = "";
+    menuTerbuka = null;
+  }
+  backdrop.addEventListener("click", tutupMenu);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") tutupMenu(); });
+  document.addEventListener("click", (e) => {
+    if (menuTerbuka && !menuTerbuka.picker.contains(e.target) && !menuTerbuka.menu.contains(e.target)) tutupMenu();
+  });
 
-    const setActive = (i) => {
-      chips.querySelectorAll(".chip").forEach((c, n) => {
-        c.classList.toggle("active", n === i);
-        c.setAttribute("aria-pressed", n === i);
+  const pickerSiap = new Map();
+  // items: [{ tag, judul, sub, gambar }]
+  function buildPicker(pickerId, railId, items) {
+    const picker = $(pickerId), rail = $(railId);
+    const btn = picker.querySelector(".pick-btn");
+    const menu = picker.querySelector(".pick-menu");
+    const list = picker.querySelector(".pick-list");
+    const current = picker.querySelector(".pick-current");
+    picker.hidden = !items.length;
+    list.innerHTML = items
+      .map((it, i) => `
+        <button type="button" class="pick-item" data-i="${i}" role="listitem">
+          ${it.gambar ? `<span class="pick-thumb" style="background-image:url('${esc(it.gambar)}')"></span>` : ""}
+          <span class="pick-tag">${esc(it.tag)}</span>
+          <span class="pick-text">
+            ${it.judul ? `<span class="pick-title">${esc(it.judul)}</span>` : ""}
+            ${it.sub ? `<span class="pick-sub">${esc(it.sub)}</span>` : ""}
+          </span>
+        </button>`)
+      .join("");
+
+    let st = pickerSiap.get(pickerId);
+    if (!st) {
+      st = { aktif: 0 };
+      pickerSiap.set(pickerId, st);
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (menuTerbuka && menuTerbuka.picker === picker) return tutupMenu();
+        tutupMenu();
+        menu.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        if (hp.matches) {
+          // di HP tab pilihan muncul dari bawah layar, di atas semua isi halaman
+          document.body.appendChild(menu);
+          backdrop.hidden = false;
+          document.body.style.overflow = "hidden";
+        }
+        menuTerbuka = { picker, menu, btn };
+        const aktif = list.children[st.aktif];
+        if (aktif) { aktif.scrollIntoView({ block: "nearest" }); aktif.focus({ preventScroll: true }); }
       });
-      const chip = chips.children[i];
-      if (chip) chips.scrollTo({ left: chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2, behavior: "smooth" });
+      picker.querySelector(".pick-close").addEventListener("click", tutupMenu);
+
+      list.addEventListener("click", (e) => {
+        const item = e.target.closest(".pick-item");
+        if (!item) return;
+        const i = Number(item.dataset.i);
+        const card = rail.children[i];
+        tutupMenu();
+        if (!card) return;
+        st.set(i);
+        // pastikan kartunya kelihatan di layar, lalu geser ke depan
+        const head = picker.getBoundingClientRect();
+        if (head.top < 0 || card.getBoundingClientRect().bottom > innerHeight)
+          picker.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        rail.scrollBy({ left: card.getBoundingClientRect().left - rail.getBoundingClientRect().left - 4, behavior: reduceMotion ? "auto" : "smooth" });
+        card.classList.remove("picked"); void card.offsetWidth; card.classList.add("picked");
+      });
+
+      // saat kartu digeser manual, pilihan yang aktif ikut menyesuaikan
+      let t;
+      rail.addEventListener("scroll", () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const kiri = rail.getBoundingClientRect().left;
+          let best = 0, jarak = Infinity;
+          [...rail.children].forEach((c, n) => {
+            const d = Math.abs(c.getBoundingClientRect().left - kiri);
+            if (d < jarak) { jarak = d; best = n; }
+          });
+          if (rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 8) best = rail.children.length - 1;
+          st.set(best);
+        }, 120);
+      }, { passive: true });
+    }
+    st.items = items;
+    st.set = (i) => {
+      st.aktif = i;
+      [...list.children].forEach((el, n) => el.classList.toggle("active", n === i));
+      current.textContent = st.items[i] ? st.items[i].tag : "";
     };
-    chips.addEventListener("click", (ev) => {
-      const chip = ev.target.closest(".chip");
-      if (!chip) return;
-      const i = Number(chip.dataset.i);
-      const card = rail.children[i];
-      if (!card) return;
-      setActive(i);
-      rail.scrollBy({ left: card.getBoundingClientRect().left - rail.getBoundingClientRect().left - 4, behavior: reduceMotion ? "auto" : "smooth" });
-      card.classList.remove("picked"); void card.offsetWidth; card.classList.add("picked");
-      if (card.getBoundingClientRect().top < 0 || card.getBoundingClientRect().bottom > innerHeight)
-        picker.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    });
-    // saat digeser manual, tombol yang aktif ikut menyesuaikan
-    let t;
-    rail.addEventListener("scroll", () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        const kiri = rail.getBoundingClientRect().left;
-        let best = 0, jarak = Infinity;
-        [...rail.children].forEach((c, n) => {
-          const d = Math.abs(c.getBoundingClientRect().left - kiri);
-          if (d < jarak) { jarak = d; best = n; }
-        });
-        // di ujung kanan: pilih kartu terakhir
-        if (rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 8) best = rail.children.length - 1;
-        setActive(best);
-      }, 120);
-    }, { passive: true });
+    st.set(Math.min(st.aktif, items.length - 1));
   }
 
   // ---------- Episode (gratis = otomatis dari YouTube Shorts)
@@ -300,7 +355,12 @@
     $("episodes").innerHTML = cards.length
       ? cards.join("")
       : `<p class="muted">Belum ada video. Episode muncul di sini setelah tayang di YouTube Shorts.</p>`;
-    buildPicker("ep-picker", "episodes", list.map((e) => `EP.${pad(e.nomor)}`));
+    buildPicker("ep-picker", "episodes", list.map((e) => ({
+      tag: `EP.${pad(e.nomor)}`,
+      judul: e.judul,
+      sub: `👁 ${compact(e.views || 0)} · ♥ ${compact(e.likes || 0)}`,
+      gambar: e.thumbnail,
+    })));
   }
 
   // ---------- Komik (Adegan 4)
@@ -337,7 +397,13 @@
       </div>`)
       .join("");
     if (K.catatan) $("komik-note").textContent = K.catatan;
-    buildPicker("komik-picker", "komik-list", K.produk.map((p, i) => p.label || "VOL." + (i + 1)));
+    const STATUS = { segera: "Coming soon", preorder: "Pre-order", tersedia: "Tersedia", habis: "Stok habis" };
+    buildPicker("komik-picker", "komik-list", K.produk.map((p, i) => ({
+      tag: p.label || "VOL." + (i + 1),
+      judul: p.judul,
+      sub: [STATUS[p.status], p.detail].filter(Boolean).join(" · "),
+      gambar: p.cover || "",
+    })));
   }
 
   // ---------- Adegan 3 & 4: geser ke kanan kalau kartunya tidak muat
