@@ -112,14 +112,18 @@
     document.querySelector(".live").classList.toggle("stale", lama);
   }
 
+  // Leaderboard baru muncul di web setelah ada donatur pertama
   function renderLeaderboard(lb) {
-    if (!C.tampilkanLeaderboard || !lb) return;
-    $("leaderboard").hidden = false;
-    if (lb.judul) $("leaderboard-judul").textContent = "🏆 " + lb.judul;
-    const list = lb.donatur || [];
-    $("leaderboard-list").innerHTML = list.length
-      ? list.map((d, i) => `<li><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(d.nama)}</span><span class="lb-amount">${fmtRp(d.jumlah)}</span></li>`).join("")
-      : `<li class="lb-empty">Belum ada pendukung. Jadilah yang pertama! 🧟</li>`;
+    const list = ((lb && lb.donatur) || [])
+      .slice()
+      .sort((a, b) => (b.jumlah || 0) - (a.jumlah || 0))
+      .slice(0, C.leaderboardMaks || 10); // hanya 10 teratas
+    $("leaderboard").hidden = !C.tampilkanLeaderboard || !list.length;
+    if (!list.length) return;
+    $("leaderboard-judul").textContent = "🏆 " + (lb.judul || "Leaderboard Pendukung");
+    $("leaderboard-list").innerHTML = list
+      .map((d, i) => `<li><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(d.nama)}</span><span class="lb-amount">${fmtRp(d.jumlah)}</span></li>`)
+      .join("");
   }
 
   // Baca stats.json; hanya render ulang kalau isinya berubah

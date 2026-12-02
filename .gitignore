@@ -8,3 +8,5 @@ update_stats.log
 __pycache__/
 # Data statistik ada di Firebase; file lokal ini hanya untuk tes di laptop
 stats.json
+# Halaman contoh lokal, tidak untuk web online
+contoh-*.html

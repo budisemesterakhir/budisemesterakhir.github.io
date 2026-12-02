@@ -13,7 +13,9 @@ const CONFIG = {
   // Leaderboard donasi diambil otomatis oleh update_stats.py.
   // Link widget (berisi stream key) disimpan di saweria-leaderboard-url.txt,
   // bukan di sini, supaya tidak ikut terbuka di web.
+  // Leaderboard baru muncul setelah ada donatur pertama; hanya 10 teratas yang ditampilkan.
   tampilkanLeaderboard: true,
+  leaderboardMaks: 10,
 
   // Target dukungan (opsional). Isi seperti contoh di bawah kalau mau dipakai:
   // targetSaweria: { untuk: "Produksi Episode 4", terkumpul: 0, target: 500000 },
