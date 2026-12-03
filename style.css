@@ -144,8 +144,7 @@ header, main, footer { position: relative; z-index: 1; }
 .scene-1 { background: var(--green); }
 .scene-2 { background: var(--a-blue); }
 .scene-3 { background: var(--b-red); }
-.scene-4 { background: var(--yellow); color: #fff; }
-.scene-4 .choice-text, .scene-4 .choice-letter { text-shadow: none; }
+.scene-4 { background: #7b4bc4; color: #fff; }
 .choice[hidden] { display: none; }
 
 .choice-letter {
