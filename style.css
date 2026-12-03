@@ -144,8 +144,11 @@ header, main, footer { position: relative; z-index: 1; }
 .scene-1 { background: var(--green); }
 .scene-2 { background: var(--a-blue); }
 .scene-3 { background: var(--b-red); }
-.scene-4 { background: var(--yellow); color: var(--ink); }
-.scene-4 .choice-letter { background: rgba(255, 255, 255, 0.45); }
+.scene-4 { background: var(--yellow); color: #fff; }
+/* tulisan putih di atas kuning: beri garis hitam supaya tetap terbaca */
+.scene-4 .choice-text, .scene-4 .choice-letter {
+  text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 0 2px 0 var(--ink);
+}
 .choice[hidden] { display: none; }
 
 .choice-letter {
