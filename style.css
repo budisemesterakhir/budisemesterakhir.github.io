@@ -475,6 +475,25 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 .ep-segera { opacity: 0.6; box-shadow: 4px 4px 0 var(--ink); }
 
 .ep-stats { display: flex; gap: 12px; color: var(--muted); font-weight: 800; font-size: 0.85rem; }
+.ep-watch { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+.ep-watch-label { color: var(--muted); font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; }
+.ep-gos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ep-go {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 7px 2px 5px; text-decoration: none; color: #fff;
+  background: var(--c); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 2px 2px 0 var(--ink);
+  font-weight: 900; font-size: 0.66rem; transition: transform 0.12s, box-shadow 0.12s;
+}
+.ep-go:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.ep-go:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+.ep-go .logo { width: 22px; height: 22px; display: block; filter: drop-shadow(1px 1px 0 var(--ink)); }
+.ep-go .logo-cut { fill: var(--c); }
+.ep-go span { line-height: 1; text-shadow: 1px 1px 0 var(--ink); }
+.ep-thumb.no-thumb { background: repeating-linear-gradient(135deg, #1a1e40 0 18px, #20254d 18px 36px); }
+.ep-big {
+  position: absolute; font-family: "Lilita One", sans-serif; font-size: 3rem; color: var(--yellow);
+  -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); top: 28%;
+}
 
 /* ---------- RAIL: kartu berjajar, geser ke kanan kalau tidak muat ---------- */
 .rail-wrap { position: relative; }

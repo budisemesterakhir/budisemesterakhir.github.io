@@ -107,10 +107,12 @@ def tiktok() -> dict:
             chunk = chunk[: nxt.start()]
         play = re.search(r'"playCount":(\d+)', chunk)
         if play:
+            digg = re.search(r'"diggCount":(\d+)', chunk)
             videos[m.group(1)] = {
                 "id": m.group(1),
                 "url": f"https://www.tiktok.com/@{HANDLE_TT}/video/{m.group(1)}",
                 "views": int(play.group(1)),
+                "likes": int(digg.group(1)) if digg else 0,
             }
     if followers is None or not videos:
         raise RuntimeError("halaman embed TikTok tidak berisi data")
@@ -512,24 +514,32 @@ def save_state(state: dict) -> None:
     log("simpan    GAGAL stats.json sedang dipakai")
 
 
-def episodes_from_youtube(yt: dict) -> list:
-    """Episode = Shorts yang judulnya berisi 'EP.<angka>'."""
-    eps = {}
-    for v in yt.get("videos", []):
-        m = re.search(r"\bEP\.?\s*(\d+)", v.get("judul", ""), re.I)
-        if not m:
-            continue
-        nomor = int(m.group(1))
-        judul = v["judul"].split("|")[0].strip() or v["judul"]
-        eps.setdefault(nomor, {
-            "nomor": nomor,
-            "judul": judul,
-            "url": v["url"],
-            "thumbnail": f"https://i.ytimg.com/vi/{v['id']}/oardefault.jpg",
-            "views": v.get("views", 0),
-            "likes": v.get("likes", 0),
-        })
-    return [eps[k] for k in sorted(eps)]
+def build_episodes(state: dict) -> list:
+    """Episode digabung dari YouTube, TikTok, dan Instagram berdasarkan urutan tayang:
+    video pertama di tiap sosmed = EP.01, video kedua = EP.02, dan seterusnya.
+    Begitu ada video baru di sosmed mana pun, episode baru langsung muncul."""
+    plat = state.get("platform", {})
+    eps = []
+    for key in ("youtube", "tiktok", "instagram"):
+        vids = list(reversed((plat.get(key) or {}).get("videos") or []))  # terlama dulu
+        for i, v in enumerate(vids):
+            while len(eps) <= i:
+                n = len(eps) + 1
+                eps.append({"nomor": n, "judul": "", "thumbnail": "", "url": "",
+                            "views": 0, "likes": 0, "link": {}, "per": {}})
+            e = eps[i]
+            e["link"][key] = v["url"]
+            e["per"][key] = {"views": v.get("views", 0), "likes": v.get("likes", 0)}
+            if key == "youtube":
+                judul = v.get("judul", "")
+                e["judul"] = judul.split("|")[0].strip() or judul
+                e["thumbnail"] = f"https://i.ytimg.com/vi/{v['id']}/oardefault.jpg"
+    for e in eps:
+        e["judul"] = e["judul"] or f"Episode {e['nomor']}"
+        e["views"] = sum(x["views"] for x in e["per"].values())
+        e["likes"] = sum(x["likes"] for x in e["per"].values())
+        e["url"] = e["link"].get("youtube") or e["link"].get("tiktok") or e["link"].get("instagram") or ""
+    return eps
 
 
 def run_source(state: dict, key: str) -> bool:
@@ -570,8 +580,8 @@ def run_source(state: dict, key: str) -> bool:
         state[SAWERIA_KEYS[key]] = new
     else:
         state["platform"][key] = new
-        if key == "youtube" and "error" not in new:
-            state["episode"] = episodes_from_youtube(new)
+        if "error" not in new:
+            state["episode"] = build_episodes(state)
     return changed
 
 

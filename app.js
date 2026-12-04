@@ -391,26 +391,38 @@
   let lastEpKey = null;
 
   function renderEpisodes(list) {
-    const key = JSON.stringify(list.map((e) => [e.nomor, e.judul, e.url, e.views, e.likes]));
+    const key = JSON.stringify(list.map((e) => [e.nomor, e.judul, e.url, e.views, e.likes, e.link]));
     if (key === lastEpKey) return;
     lastEpKey = key;
 
-    const cards = list.map((e) => `
+    const NAMA = { youtube: "YouTube", tiktok: "TikTok", instagram: "Instagram" };
+    const cards = list.map((e) => {
+      const link = e.link || (e.url ? { youtube: e.url } : {});
+      const tombol = ["youtube", "tiktok", "instagram"]
+        .filter((k) => link[k])
+        .map((k) => `<a class="ep-go" href="${esc(link[k])}" target="_blank" rel="noopener" style="--c:${WARNA[k]}"
+             aria-label="Tonton EP.${pad(e.nomor)} di ${NAMA[k]}" title="Tonton di ${NAMA[k]}">${LOGO[k]}<span>${NAMA[k]}</span></a>`)
+        .join("");
+      return `
       <div class="ep">
         <span class="badge badge-gratis">Gratis</span>
         <span class="ep-num">EP.${pad(e.nomor)}</span>
-        <a class="ep-thumb" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Tonton episode ${e.nomor} di YouTube Shorts"
-           style="background-image:url('${esc(e.thumbnail)}')"><span class="play"></span></a>
+        <a class="ep-thumb${e.thumbnail ? "" : " no-thumb"}" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Tonton episode ${e.nomor}"
+           ${e.thumbnail ? `style="background-image:url('${esc(e.thumbnail)}')"` : ""}>${e.thumbnail ? "" : `<span class="ep-big">EP.${pad(e.nomor)}</span>`}<span class="play"></span></a>
         <div class="ep-body">
           <div class="ep-title">${esc(e.judul)}</div>
           <div class="ep-stats"><span>👁 ${compact(e.views || 0)}</span><span>♥ ${compact(e.likes || 0)}</span></div>
-          <a class="btn btn-blue" href="${esc(e.url)}" target="_blank" rel="noopener">Tonton di YouTube Shorts</a>
+          <div class="ep-watch">
+            <span class="ep-watch-label">Tonton di:</span>
+            <div class="ep-gos">${tombol}</div>
+          </div>
         </div>
-      </div>`);
+      </div>`;
+    });
 
     $("episodes").innerHTML = cards.length
       ? cards.join("")
-      : `<p class="muted">Belum ada video. Episode muncul di sini setelah tayang di YouTube Shorts.</p>`;
+      : `<p class="muted">Belum ada video. Episode muncul di sini setelah tayang di YouTube Shorts, TikTok, atau Instagram Reels.</p>`;
     buildPicker("ep-picker", "episodes", list.map((e) => ({
       tag: `EP.${pad(e.nomor)}`,
       judul: e.judul,
