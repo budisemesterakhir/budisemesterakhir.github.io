@@ -160,8 +160,10 @@ def instagram() -> dict:
             "views": int(play[-1]) if play else 0,
             "likes": int(like[-1]) if like else 0,
         })
-    if followers is None and not out:
-        raise RuntimeError("halaman Instagram tidak berisi data (mungkin diminta login)")
+    if not out:
+        # Kadang Instagram mengirim halaman tidak lengkap (followers ada, daftar reels kosong).
+        # Anggap gagal supaya angka lama tetap dipakai, bukan jadi 0.
+        raise RuntimeError("daftar reels Instagram tidak terbaca (mungkin diminta login)")
     return {
         "followers": parse_num(followers.group(1)) if followers else None,
         "views": sum(r["views"] for r in out),
@@ -547,6 +549,13 @@ def run_source(state: dict, key: str) -> bool:
     else:
         if key not in SAWERIA_KEYS and data.get("followers") is None:
             data["followers"] = prev.get("followers")  # kadang tidak terbaca
+        if key not in SAWERIA_KEYS and (prev.get("views") or 0) > 0 and not data.get("views"):
+            # angka tidak mungkin tiba-tiba jadi 0: halaman yang terbaca pasti tidak lengkap
+            e = RuntimeError("views tiba-tiba 0, halaman tidak lengkap")
+            if prev.get("error") != str(e):
+                log(f"{key:9s} GAGAL {e!r} (pakai data lama)")
+            state.setdefault("platform", {})[key] = dict(prev, error=str(e))
+            return prev.get("error") != str(e)
         compare = {k: v for k, v in prev.items() if k not in ("dicek", "error", "diperbarui")}
         changed = compare != data
         if changed:
