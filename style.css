@@ -728,3 +728,9 @@ footer p:last-child { color: #f0d9c8; }
   .rain, .win-rain, .sign-float, .budi .head, .eyes, .live-dot, .bump { animation: none; }
   .bar-fill { transition: none; }
 }
+
+/* ---------- Halaman Kebijakan Privasi ---------- */
+.legal { max-width: 720px; margin: 0 auto; padding: 32px 20px; }
+.legal h1 { font-size: 2.2rem; margin: 12px 0; }
+.legal h2 { font-size: 1.3rem; margin: 22px 0 6px; color: var(--yellow); }
+.legal p { margin-bottom: 8px; }
