@@ -67,6 +67,25 @@ def parse_num(text: str) -> int:
 
 
 # ---------------------------------------------------------------- YouTube
+_THUMB_TETAP = {}
+
+
+def yt_thumbnail(vid: str) -> str:
+    """Gambar Shorts yang benar-benar ada. Video baru sering belum punya semua ukuran."""
+    if vid in _THUMB_TETAP:
+        return _THUMB_TETAP[vid]
+    for nama in ("oardefault", "oar2", "maxresdefault", "hqdefault"):
+        url = f"https://i.ytimg.com/vi/{vid}/{nama}.jpg"
+        try:
+            get(url)  # 404 akan gagal
+        except Exception:
+            continue
+        if nama in ("oardefault", "oar2"):
+            _THUMB_TETAP[vid] = url  # sudah versi tegak, tidak perlu dicek lagi
+        return url
+    return ""
+
+
 def youtube() -> dict:
     page = get(f"https://www.youtube.com/@{HANDLE_YT}/shorts")
     subs = re.search(r'"accessibilityLabel":"([\d.,]+[KMB]?) subscribers', page)
@@ -83,6 +102,7 @@ def youtube() -> dict:
             "id": vid,
             "judul": html.unescape(title.group(1)) if title else "",
             "url": f"https://www.youtube.com/shorts/{vid}",
+            "thumbnail": yt_thumbnail(vid),
             "views": int(views.group(1)) if views else 0,
             "likes": parse_num(likes.group(1)) if likes else 0,
         })
@@ -108,11 +128,13 @@ def tiktok() -> dict:
         play = re.search(r'"playCount":(\d+)', chunk)
         if play:
             digg = re.search(r'"diggCount":(\d+)', chunk)
+            cover = re.search(r'"(?:originCoverUrl|coverUrl)":("(?:[^"\\]|\\.)*")', chunk)
             videos[m.group(1)] = {
                 "id": m.group(1),
                 "url": f"https://www.tiktok.com/@{HANDLE_TT}/video/{m.group(1)}",
                 "views": int(play.group(1)),
                 "likes": int(digg.group(1)) if digg else 0,
+                "thumbnail": json.loads(cover.group(1)) if cover else "",
             }
     if followers is None or not videos:
         raise RuntimeError("halaman embed TikTok tidak berisi data")
@@ -533,7 +555,9 @@ def build_episodes(state: dict) -> list:
             if key == "youtube":
                 judul = v.get("judul", "")
                 e["judul"] = judul.split("|")[0].strip() or judul
-                e["thumbnail"] = f"https://i.ytimg.com/vi/{v['id']}/oardefault.jpg"
+                e["thumbnail"] = v.get("thumbnail", "")
+            elif key == "tiktok" and not e["thumbnail"]:
+                e["thumbnail"] = v.get("thumbnail", "")  # dipakai selama belum ada di YouTube
     for e in eps:
         e["judul"] = e["judul"] or f"Episode {e['nomor']}"
         e["views"] = sum(x["views"] for x in e["per"].values())
