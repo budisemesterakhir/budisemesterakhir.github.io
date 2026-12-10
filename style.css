@@ -1061,3 +1061,9 @@ footer.site-foot { text-align: left; padding: 40px 20px 28px; }
 .app-logo { height: 130px; }
 .app-logo svg { width: 100px; height: 100px; }
 .app-logo svg.logo-claude { width: 136px; }
+/* Claude Code: jongkok-berdiri bergantian (kaki tetap menapak), mata berkedip */
+.logo-claude { animation: none; }
+.cl-badan { animation: cl-jongkok-badan 1s steps(1) infinite; }
+@keyframes cl-jongkok-badan { 0% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+.cl-kaki-a, .cl-kaki-b { transform-origin: 50% 100%; animation: cl-jongkok-kaki 1s steps(1) infinite; }
+@keyframes cl-jongkok-kaki { 0% { transform: scaleY(1); } 50% { transform: scaleY(0.5); } }
