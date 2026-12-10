@@ -491,14 +491,6 @@
         <div class="comic-body">
           <div class="ep-title">${esc(p.judul)}</div>
           ${p.detail ? `<p class="ep-meta">${esc(p.detail)}</p>` : ""}
-          <div class="comic-buy">
-            ${p.harga ? `<span class="ep-price">${fmtRp(p.harga)}</span>` : `<span class="ep-price ep-soon">Coming Soon</span>`}
-            ${p.status === "segera"
-              ? `<span class="btn btn-ghost disabled">Segera Hadir</span>`
-              : p.status === "habis"
-              ? `<span class="btn btn-ghost disabled">Stok Habis</span>`
-              : `<a class="btn btn-red" href="${esc(p.linkBeli)}" target="_blank" rel="noopener">${p.status === "preorder" ? "Pre-order di Saweria" : "Beli di Saweria"}</a>`}
-          </div>
         </div>
       </div>`)
       .join("");
@@ -510,6 +502,44 @@
       sub: [STATUS[p.status], p.detail].filter(Boolean).join(" · "),
       gambar: p.cover || "",
     })));
+  }
+
+
+  // ---------- Karakter: arahkan kursor ke gambar -> potongan karakter besar di tengah, latar bokeh
+  const gambarTokoh = document.querySelectorAll("img[data-potong]");
+  if (gambarTokoh.length) {
+    const layer = document.createElement("div");
+    layer.className = "zoom-layer";
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = `<div class="bokeh"></div><figure class="zoom-fig"><img alt="" /><figcaption></figcaption></figure>`;
+    document.body.appendChild(layer);
+    const zImg = layer.querySelector("img"), zCap = layer.querySelector("figcaption");
+    const siap = new Set();
+    gambarTokoh.forEach((img) => {
+      const pre = new Image();
+      pre.onload = () => { siap.add(img.dataset.potong); img.closest("figure").classList.add("bisa-zoom"); };
+      pre.src = img.dataset.potong;
+    });
+    const tampil = (img) => {
+      if (!siap.has(img.dataset.potong)) return false;
+      zImg.src = img.dataset.potong;
+      zCap.textContent = img.dataset.nama || "";
+      layer.classList.add("on");
+      return true;
+    };
+    const sembunyi = () => layer.classList.remove("on");
+    const pakaiHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    gambarTokoh.forEach((img) => {
+      img.addEventListener("mouseenter", () => { if (pakaiHover.matches) tampil(img); });
+      img.addEventListener("mouseleave", () => { if (pakaiHover.matches) sembunyi(); });
+      // HP: ketuk gambar untuk menampilkan, ketuk lagi di mana saja untuk menutup
+      img.closest("a")?.addEventListener("click", (e) => {
+        if (pakaiHover.matches) return;
+        if (tampil(img)) { e.preventDefault(); layer.classList.add("tap"); }
+      });
+    });
+    layer.addEventListener("click", () => { sembunyi(); layer.classList.remove("tap"); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") sembunyi(); });
   }
 
   // ---------- Adegan 3 & 4: geser ke kanan kalau kartunya tidak muat

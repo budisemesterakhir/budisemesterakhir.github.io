@@ -14,3 +14,4 @@ __pycache__/
 stats.json
 # Halaman contoh lokal, tidak untuk web online
 contoh-*.html
+aset-rahasia/
