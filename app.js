@@ -1,6 +1,22 @@
 (function () {
   const C = CONFIG;
-  const $ = (id) => document.getElementById(id);
+  const ada = (id) => document.getElementById(id);
+  const $ = (id) => ada(id) || document.createElement("div");
+
+  // ---------- Menu garis tiga (semua halaman)
+  const menuBtn = document.querySelector(".menu-btn");
+  const siteMenu = document.getElementById("site-menu");
+  if (menuBtn && siteMenu) {
+    const setMenu = (buka) => {
+      siteMenu.hidden = !buka;
+      menuBtn.setAttribute("aria-expanded", String(buka));
+      menuBtn.setAttribute("aria-label", buka ? "Tutup menu" : "Buka menu");
+    };
+    menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(siteMenu.hidden); });
+    document.addEventListener("click", (e) => { if (!siteMenu.hidden && !siteMenu.contains(e.target)) setMenu(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+    siteMenu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  }
 
   const fmtCompact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
   const fmtFull = new Intl.NumberFormat("id-ID");
@@ -45,7 +61,7 @@
   }
 
   // ---------- Teks umum
-  document.title = C.judul;
+  if (ada("judul")) document.title = C.judul;
   $("judul").textContent = C.judul;
   $("judul-footer").textContent = C.judul;
   $("tagline").textContent = C.tagline;
@@ -122,7 +138,8 @@
     if (!lastUpdate) return;
     $("update").textContent = "diperbarui " + waktuLalu(lastUpdate);
     const lama = (Date.now() - new Date(lastUpdate).getTime()) / 1000 > 180;
-    document.querySelector(".live").classList.toggle("stale", lama);
+    const live = document.querySelector(".live");
+    if (live) live.classList.toggle("stale", lama);
   }
 
   // Leaderboard baru muncul di web setelah ada donatur pertama
@@ -269,7 +286,10 @@
     };
   }
 
-  if (FB) {
+  const perluData = ["statistik", "episodes", "ep-nav-picker"].some(ada);
+  if (!perluData) {
+    // halaman tulisan biasa: tidak perlu data live
+  } else if (FB) {
     startFirebase();
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) load(); // di laptop: tampilkan stats.json dulu
   } else {
@@ -291,11 +311,11 @@
     menuTerbuka.btn.setAttribute("aria-expanded", "false");
     // kembalikan tab pilihan ke tempat asalnya
     if (menuTerbuka.menu.parentElement !== menuTerbuka.picker) menuTerbuka.picker.appendChild(menuTerbuka.menu);
-    backdrop.hidden = true;
+    if (backdrop) backdrop.hidden = true;
     document.body.style.overflow = "";
     menuTerbuka = null;
   }
-  backdrop.addEventListener("click", tutupMenu);
+  if (backdrop) backdrop.addEventListener("click", tutupMenu);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") tutupMenu(); });
   document.addEventListener("click", (e) => {
     if (menuTerbuka && !menuTerbuka.picker.contains(e.target) && !menuTerbuka.menu.contains(e.target)) tutupMenu();
@@ -304,7 +324,8 @@
   const pickerSiap = new Map();
   // items: [{ tag, judul, sub, gambar }]
   function buildPicker(pickerId, railId, items) {
-    const picker = $(pickerId), rail = $(railId);
+    const picker = ada(pickerId), rail = railId ? ada(railId) : null;
+    if (!picker) return;
     const btn = picker.querySelector(".pick-btn");
     const menu = picker.querySelector(".pick-menu");
     const list = picker.querySelector(".pick-list");
@@ -312,14 +333,14 @@
     picker.hidden = !items.length;
     list.innerHTML = items
       .map((it, i) => `
-        <button type="button" class="pick-item" data-i="${i}" role="listitem">
+        <${it.href ? `a href="${esc(it.href)}"` : `button type="button"`} class="pick-item" data-i="${i}" role="listitem">
           ${it.gambar ? `<span class="pick-thumb" style="background-image:url('${esc(it.gambar)}')"></span>` : ""}
           <span class="pick-tag">${esc(it.tag)}</span>
           <span class="pick-text">
             ${it.judul ? `<span class="pick-title">${esc(it.judul)}</span>` : ""}
             ${it.sub ? `<span class="pick-sub">${esc(it.sub)}</span>` : ""}
           </span>
-        </button>`)
+        </${it.href ? "a" : "button"}>`)
       .join("");
 
     let st = pickerSiap.get(pickerId);
@@ -336,7 +357,7 @@
         if (hp.matches) {
           // di HP tab pilihan muncul dari bawah layar, di atas semua isi halaman
           document.body.appendChild(menu);
-          backdrop.hidden = false;
+          if (backdrop) backdrop.hidden = false;
           document.body.style.overflow = "hidden";
         }
         menuTerbuka = { picker, menu, btn };
@@ -347,7 +368,7 @@
 
       list.addEventListener("click", (e) => {
         const item = e.target.closest(".pick-item");
-        if (!item) return;
+        if (!item || !rail) return; // tanpa rail: link biasa ke halaman episode
         const i = Number(item.dataset.i);
         const card = rail.children[i];
         tutupMenu();
@@ -363,7 +384,7 @@
 
       // saat kartu digeser manual, pilihan yang aktif ikut menyesuaikan
       let t;
-      rail.addEventListener("scroll", () => {
+      if (rail) rail.addEventListener("scroll", () => {
         clearTimeout(t);
         t = setTimeout(() => {
           const kiri = rail.getBoundingClientRect().left;
@@ -383,12 +404,17 @@
       [...list.children].forEach((el, n) => el.classList.toggle("active", n === i));
       current.textContent = st.items[i] ? st.items[i].tag : "";
     };
-    st.set(Math.min(st.aktif, items.length - 1));
+    const dipilih = items.findIndex((it) => it.aktif);
+    st.set(dipilih >= 0 ? dipilih : Math.min(st.aktif, items.length - 1));
   }
 
   // ---------- Episode (gratis = otomatis dari YouTube Shorts)
   const pad = (n) => String(n).padStart(2, "0");
   let lastEpKey = null;
+  // Halaman cerita episode (ep-01.html dst.); episode yang belum punya halaman -> video YouTube
+  const punyaHalaman = (e) => e.nomor <= (C.halamanEpisode || 0);
+  const epHref = (e) => (punyaHalaman(e) ? `ep-${pad(e.nomor)}.html` : e.url);
+  const epTarget = (e) => (punyaHalaman(e) ? "" : ` target="_blank" rel="noopener"`);
 
   function renderEpisodes(list) {
     const key = JSON.stringify(list.map((e) => [e.nomor, e.judul, e.url, e.views, e.likes, e.link]));
@@ -407,11 +433,10 @@
       <div class="ep">
         <span class="badge badge-gratis">Gratis</span>
         <span class="ep-num">EP.${pad(e.nomor)}</span>
-        <a class="ep-thumb${e.thumbnail ? "" : " no-thumb"}" href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="Tonton episode ${e.nomor}"
+        <a class="ep-thumb${e.thumbnail ? "" : " no-thumb"}" href="${esc(epHref(e))}"${epTarget(e)} aria-label="Buka episode ${e.nomor}"
            ${e.thumbnail ? `style="background-image:url('${esc(e.thumbnail)}')"` : ""}>${e.thumbnail ? "" : `<span class="ep-big">EP.${pad(e.nomor)}</span>`}<span class="play"></span></a>
         <div class="ep-body">
-          <div class="ep-title">${esc(e.judul)}</div>
-          ${e.nomor <= (C.halamanEpisode || 0) ? `<a class="ep-read" href="ep-${pad(e.nomor)}.html">📖 Baca cerita lengkap</a>` : ""}
+          <a class="ep-title ep-title-link" href="${esc(epHref(e))}"${epTarget(e)}>${esc(e.judul)}</a>
           <div class="ep-stats"><span>👁 ${compact(e.views || 0)}</span><span>♥ ${compact(e.likes || 0)}</span></div>
           <div class="ep-watch">
             <span class="ep-watch-label">Tonton di:</span>
@@ -420,6 +445,18 @@
         </div>
       </div>`;
     });
+
+    // halaman EP.xx: tombol "Pilih episode" langsung membuka halaman episode lain
+    const sekarang = Number(document.body.dataset.ep || 0);
+    buildPicker("ep-nav-picker", null, list.map((e) => ({
+      tag: `EP.${pad(e.nomor)}`,
+      judul: e.judul,
+      sub: `👁 ${compact(e.views || 0)} · ♥ ${compact(e.likes || 0)}`,
+      gambar: e.thumbnail,
+      href: epHref(e),
+      aktif: e.nomor === sekarang,
+    })));
+    if (!ada("episodes")) return;
 
     $("episodes").innerHTML = cards.length
       ? cards.join("")
@@ -436,7 +473,7 @@
   const K = C.komik;
   // Tombol "Adegan 4" di atas disembunyikan kalau komik belum diisi
   $("pilih-komik").hidden = !(K && K.produk && K.produk.length);
-  if (K && K.produk && K.produk.length) {
+  if (ada("komik") && K && K.produk && K.produk.length) {
     $("komik").hidden = false;
     if (K.deskripsi) $("komik-desc").textContent = K.deskripsi;
     $("komik-list").innerHTML = K.produk

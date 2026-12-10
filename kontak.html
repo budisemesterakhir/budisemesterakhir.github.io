@@ -9,15 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Comic+Neue:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="style.css?v=31" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5876535556590457"
        crossorigin="anonymous"></script>
 </head>
 <body class="page">
-  <nav class="topnav" aria-label="Menu utama">
-    <a class="topnav-logo" href="./">Skripsi Sebelum Kiamat</a>
-    <div class="topnav-links"><a href="./">Beranda</a><a href="episode.html">Episode</a><a href="karakter.html">Karakter</a><a href="tentang.html">Tentang</a><a href="kontak.html" aria-current="page">Kontak</a></div>
-  </nav>
+  <div class="rain" aria-hidden="true"></div>
+  <div class="sitebar">
+    <a class="sitebar-logo" href="./">Skripsi Sebelum Kiamat</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu" aria-label="Buka menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="site-menu" class="site-menu" aria-label="Menu utama" hidden>
+      <a href="./"><span aria-hidden="true">🏠</span>Beranda</a>
+      <a href="episode.html"><span aria-hidden="true">🎬</span>Episode</a>
+      <a href="komik.html"><span aria-hidden="true">📚</span>Komik</a>
+      <a href="karakter.html"><span aria-hidden="true">🧟</span>Karakter</a>
+      <a href="tentang.html"><span aria-hidden="true">💬</span>Tentang</a>
+      <a href="kontak.html" aria-current="page"><span aria-hidden="true">✉️</span>Kontak</a>
+      <a href="privasi.html"><span aria-hidden="true">🔒</span>Kebijakan Privasi</a>
+    </nav>
+  </div>
   <main>
     <article class="section legal">
       <span class="scene-tag">Kontak</span>
@@ -31,13 +43,14 @@
       <p>Ingin mendukung produksi episode berikutnya? Kirim dukungan lewat <a href="https://saweria.co/budisemesterakhir" target="_blank" rel="noopener">Saweria</a>.</p>
     </article>
   </main>
+  <div class="pick-backdrop" hidden></div>
+
   <footer>
     <p class="subtitle subtitle-inline">"Bersambung..."</p>
-    <nav class="footnav" aria-label="Menu bawah">
-      <a href="episode.html">Episode</a><a href="karakter.html">Karakter</a><a href="tentang.html">Tentang</a>
-      <a href="kontak.html">Kontak</a><a href="privasi.html">Kebijakan Privasi</a>
-    </nav>
     <p>© 2026 Skripsi Sebelum Kiamat</p>
   </footer>
+
+  <script src="config.js?v=31"></script>
+  <script src="app.js?v=31"></script>
 </body>
 </html>

@@ -466,7 +466,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 .badge-berbayar { background: var(--b-red); }
 .badge-segera { background: #555b8a; }
 .ep-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.ep-title { font-family: "Lilita One", sans-serif; font-size: 1.15rem; line-height: 1.2; }
+.ep-title { display: block; font-family: "Lilita One", sans-serif; font-size: 1.15rem; line-height: 1.2; }
 .ep-meta { color: var(--muted); font-size: 0.85rem; font-weight: 700; }
 .ep .btn { margin-top: auto; }
 .ep-berbayar { background: #4a2a3e; }
@@ -774,3 +774,67 @@ footer p:last-child { color: #f0d9c8; }
 .ep-read { font-size: 0.8rem; font-weight: 900; color: var(--yellow); text-decoration: none; }
 .ep-read:hover { text-decoration: underline; }
 .tonton .btn { padding: 8px 16px; font-size: 0.9rem; }
+
+/* ---------- Kotak menu atas (semua halaman) ---------- */
+html { scroll-padding-top: 84px; }
+.sitebar {
+  position: sticky; top: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px clamp(14px, 4vw, 32px);
+  background: rgba(28, 33, 71, 0.94); backdrop-filter: blur(6px);
+  border-bottom: 4px solid var(--ink); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+.sitebar-logo {
+  font-family: "Lilita One", sans-serif; font-size: clamp(1.05rem, 3.6vw, 1.4rem); line-height: 1.1;
+  color: var(--yellow); text-decoration: none; text-shadow: 2px 2px 0 var(--ink);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.menu-btn {
+  flex: none; width: 48px; height: 44px; display: grid; place-content: center; gap: 5px; cursor: pointer;
+  background: var(--a-blue); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.menu-btn span { display: block; width: 24px; height: 4px; border-radius: 3px; background: #fff; transition: transform 0.2s, opacity 0.2s; }
+.menu-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+.menu-btn:focus-visible, .site-menu a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.site-menu {
+  position: absolute; top: calc(100% + 8px); right: clamp(14px, 4vw, 32px);
+  width: min(300px, calc(100vw - 28px)); display: grid; gap: 8px; padding: 12px;
+  background: var(--room); border: var(--outline); border-radius: var(--radius); box-shadow: var(--pop);
+}
+.site-menu[hidden] { display: none; }
+.site-menu a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; text-decoration: none; color: #fff;
+  font-weight: 900; background: var(--room-2); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.site-menu a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.site-menu a[aria-current="page"] { background: var(--a-blue); }
+.site-menu a span { width: 1.4em; text-align: center; }
+
+/* halaman tulisan: kartu episode/komik pakai lebar penuh */
+.legal { max-width: 980px; }
+.legal > p, .legal > h1, .legal > h2, .legal > ul, .legal > .draft, .legal > .crumb, .legal > .tokoh, .legal > .epnav { max-width: 720px; }
+.legal .picker { margin: 4px 0 14px; }
+.legal .ep-title-link, .ep-title-link { color: var(--text); text-decoration: none; }
+.ep-title-link:hover { text-decoration: underline; }
+.legal .rail-wrap a.ep-go, .legal .comic .btn { color: #fff; }
+
+/* ---------- Character sheet ---------- */
+.sheet {
+  position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; margin-bottom: 14px; overflow: hidden;
+  background: repeating-linear-gradient(0deg, #e9e4f5 0 23px, #dcd5ee 23px 24px); border: var(--outline); border-radius: 14px;
+}
+.sheet img, .sheet svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tokoh.terkunci .sheet { background: #0b0c18; }
+.tokoh.terkunci .sheet img, .tokoh.terkunci .sheet svg { filter: brightness(0); }
+.sheet-q {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: "Lilita One", sans-serif; font-size: clamp(5rem, 20vw, 9rem); color: var(--yellow);
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--ink);
+}
+.sheet .head, .sheet .eyes { animation: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
