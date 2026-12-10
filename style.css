@@ -893,3 +893,6 @@ html { scroll-padding-top: 84px; }
 @media (prefers-reduced-motion: reduce) { .bokeh { animation: none; } .zoom-fig { transition: none; } }
 .sheets:has(.fig-ilustrasi) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.08fr); align-items: start; }
 @media (max-width: 600px) { .sheets:has(.fig-ilustrasi) { grid-template-columns: 1fr; } .fig-ilustrasi img { max-height: 70vh; width: auto; max-width: 100%; margin: 0 auto; } }
+.footnav a[aria-current="page"] { background: var(--a-blue); }
+footer .footnav { margin: 12px 0 14px; }
+footer .footnav a { color: #fff; }
