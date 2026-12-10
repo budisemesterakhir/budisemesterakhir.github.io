@@ -1021,26 +1021,43 @@ footer.site-foot { text-align: left; padding: 40px 20px 28px; }
 .app-card:hover .app-logo svg { transform: scale(1.08); }
 
 /* Logo aplikasi: animasi stop motion berulang (berganti per bingkai, bukan halus) */
+.app-logo { overflow: hidden; }
+.app-logo svg { overflow: visible; }
 .app-logo svg * { transform-box: fill-box; }
+.app-logo svg.logo-claude { width: 120px; }
+/* Codex */
 .cx-awan { transform-origin: center; animation: cx-goyang 1.2s steps(1) infinite; }
 @keyframes cx-goyang { 0% { transform: rotate(0) scale(1); } 25% { transform: rotate(-3deg) scale(1.03); } 50% { transform: rotate(2deg) scale(0.98); } 75% { transform: rotate(-1deg) scale(1.02); } }
 .cx-panah { animation: cx-panah 1.2s steps(1) infinite; }
 @keyframes cx-panah { 0%, 50% { transform: translateX(0); } 25%, 75% { transform: translateX(3px); } }
 .cx-kursor { animation: cx-kedip 0.8s steps(1) infinite; }
 @keyframes cx-kedip { 0% { opacity: 1; } 50% { opacity: 0; } }
-.bl-badan { transform-origin: 50% 100%; animation: bl-lompat 1.2s steps(1) infinite; }
-@keyframes bl-lompat { 0% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-1.5px) rotate(-8deg); } 50% { transform: translateY(0) rotate(0) scale(1.05, 0.95); } 75% { transform: translateY(-1px) rotate(8deg); } }
-.cl-badan { animation: cl-goyang 0.6s steps(1) infinite; }
-@keyframes cl-goyang { 0% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
-.cl-tangan-k { animation: cl-tangan 0.6s steps(1) infinite; }
-.cl-tangan-n { animation: cl-tangan 0.6s steps(1) infinite reverse; }
-@keyframes cl-tangan { 0% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
-.cl-kaki-a, .cl-kaki-b2 { animation: cl-kaki 0.6s steps(1) infinite; }
-.cl-kaki-b, .cl-kaki-a2 { animation: cl-kaki 0.6s steps(1) infinite reverse; }
-@keyframes cl-kaki { 0% { opacity: 1; } 50% { opacity: 0; } }
-.cl-mata { transform-origin: center; animation: cl-kedip 3s steps(1) infinite; }
-@keyframes cl-kedip { 0%, 88%, 96% { transform: scaleY(1); } 90% { transform: scaleY(0.5); } }
-@media (prefers-reduced-motion: reduce) { .app-logo svg * { animation: none !important; } }
-.bl-mata { transform-origin: center; animation: bl-kedip 2.4s steps(1) infinite; }
-@keyframes bl-kedip { 0%, 80%, 90% { transform: scale(1); } 84% { transform: scale(0.75); } }
-.app-logo svg.logo-claude { width: 118px; }
+/* Blender: lompat dengan gepeng-memanjang, lalu mata melirik kiri-kanan dan berkedip */
+.bl-badan { transform-origin: 50% 100%; animation: bl-lompat 2.4s steps(1) infinite; }
+@keyframes bl-lompat {
+  0% { transform: none; }
+  8% { transform: scale(1.12, 0.86); }
+  16% { transform: translateY(-3px) scale(0.92, 1.1) rotate(-6deg); }
+  24% { transform: translateY(-4px) rotate(-12deg); }
+  32% { transform: translateY(-2px) rotate(-4deg); }
+  40% { transform: scale(1.1, 0.9); }
+  48%, 100% { transform: none; }
+}
+.bl-mata { transform-origin: center; animation: bl-lirik 2.4s steps(1) infinite; }
+@keyframes bl-lirik {
+  0%, 48% { transform: none; }
+  56% { transform: translateX(-1.2px); }
+  66% { transform: translateX(1.2px); }
+  76% { transform: none; }
+  84% { transform: scaleY(0.15); }
+  88%, 100% { transform: none; }
+}
+/* Claude Code: hanya naik-turun dan berkedip */
+.logo-claude { animation: cl-naik 0.9s steps(1) infinite; }
+@keyframes cl-naik { 0% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.cl-mata { transform-origin: center; animation: cl-kedip 2.7s steps(1) infinite; }
+@keyframes cl-kedip { 0%, 84%, 92% { transform: scaleY(1); } 86% { transform: scaleY(0.2); } }
+@media (prefers-reduced-motion: reduce) { .app-logo svg, .app-logo svg * { animation: none !important; } }
+.app-logo { height: 130px; }
+.app-logo svg { width: 100px; height: 100px; }
+.app-logo svg.logo-claude { width: 136px; }
