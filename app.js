@@ -503,9 +503,9 @@
     })));
   }
 
-  // ---------- Komik (Adegan 4)
+  // ---------- Komik (Adegan 5)
   const K = C.komik;
-  // Tombol "Adegan 4" di atas disembunyikan kalau komik belum diisi
+  // Tombol "Adegan 5" di atas disembunyikan kalau komik belum diisi
   $("pilih-komik").hidden = !(K && K.produk && K.produk.length);
   if (ada("komik") && K && K.produk && K.produk.length) {
     $("komik").hidden = false;
@@ -576,7 +576,7 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") sembunyi(); });
   }
 
-  // ---------- Adegan 3 & 4: geser ke kanan kalau kartunya tidak muat
+  // ---------- Adegan 3 & 5: geser ke kanan kalau kartunya tidak muat
   document.querySelectorAll(".rail-wrap").forEach((wrap) => {
     const rail = wrap.querySelector(".rail");
     const prev = wrap.querySelector(".rail-prev");
