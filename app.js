@@ -18,6 +18,40 @@
     siteMenu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
   }
 
+  // ---------- Menu atas PC: dropdown besar
+  const navItems = [...document.querySelectorAll(".nav-pc .nav-item")];
+  const tutupSemua = (kecuali) => navItems.forEach((it) => {
+    if (it === kecuali) return;
+    it.querySelector(".mega").hidden = true;
+    it.querySelector(".nav-top").setAttribute("aria-expanded", "false");
+  });
+  navItems.forEach((it) => {
+    const top = it.querySelector(".nav-top");
+    const mega = it.querySelector(".mega");
+    let timer;
+    const buka = () => { clearTimeout(timer); tutupSemua(it); mega.hidden = false; top.setAttribute("aria-expanded", "true"); };
+    const tutup = () => { timer = setTimeout(() => { mega.hidden = true; top.setAttribute("aria-expanded", "false"); }, 160); };
+    const bisaHover = window.matchMedia("(hover: hover)").matches;
+    if (bisaHover) { it.addEventListener("mouseenter", buka); it.addEventListener("mouseleave", tutup); }
+    it.addEventListener("focusin", buka);
+    it.addEventListener("focusout", (e) => { if (!it.contains(e.relatedTarget)) tutup(); });
+    // layar sentuh: ketukan pertama membuka, ketukan kedua membuka halaman
+    top.addEventListener("click", (e) => { if (mega.hidden) { e.preventDefault(); buka(); } });
+    it.querySelectorAll(".mega-cat").forEach((cat) => {
+      const pilih = () => {
+        it.querySelectorAll(".mega-cat").forEach((c) => c.classList.toggle("aktif", c === cat));
+        it.querySelectorAll(".mega-panel").forEach((p) => { p.hidden = p.id !== cat.dataset.panel; });
+      };
+      cat.addEventListener("mouseenter", pilih);
+      cat.addEventListener("click", pilih);
+      cat.addEventListener("focus", pilih);
+    });
+  });
+  if (navItems.length) {
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-pc")) tutupSemua(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") tutupSemua(); });
+  }
+
   const fmtCompact = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
   const fmtFull = new Intl.NumberFormat("id-ID");
   const fmtRp = (n) => "Rp" + fmtFull.format(n);

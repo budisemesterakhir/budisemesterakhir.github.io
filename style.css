@@ -954,3 +954,47 @@ footer.site-foot { text-align: left; padding: 40px 20px 28px; }
   .foot-grid { gap: 24px 18px; }
   .foot-sosmed .subtitle { margin: 0; width: 100%; }
 }
+
+/* ---------- Menu atas PC: dropdown besar ---------- */
+.nav-pc { display: none; }
+@media (min-width: 980px) {
+  .sitebar { padding-top: 0; padding-bottom: 0; min-height: 64px; }
+  .menu-btn, .site-menu { display: none !important; }
+  .nav-pc { display: flex; align-items: stretch; align-self: stretch; margin-left: auto; gap: 4px; }
+  .nav-item { display: flex; align-items: center; }
+  .nav-top {
+    display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px;
+    color: #fff; text-decoration: none; font-weight: 900; font-size: 1rem; border: 3px solid transparent;
+  }
+  .nav-top .caret { font-size: 0.75rem; opacity: 0.8; transition: transform 0.15s; }
+  .nav-top:hover, .nav-top[aria-expanded="true"] { background: var(--room-2); border-color: var(--ink); }
+  .nav-top[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  .nav-top[aria-current="page"] { color: var(--yellow); }
+  .nav-top:focus-visible, .mega a:focus-visible, .mega-cat:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .mega {
+    position: absolute; top: calc(100% + 4px); right: clamp(14px, 4vw, 32px); width: min(960px, calc(100vw - 40px));
+    background: var(--room); border: var(--outline); border-radius: var(--radius); box-shadow: var(--pop); overflow: hidden;
+  }
+  .mega::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+  .mega[hidden] { display: none; }
+  .mega-body { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 260px; }
+  .mega-cats { background: rgba(0, 0, 0, 0.18); padding: 18px 0; border-right: 3px solid var(--ink); }
+  .mega-judul { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; padding: 0 20px; }
+  .mega-panel .mega-judul { padding: 0; }
+  .mega-cat {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 11px 20px;
+    background: none; border: 0; color: #f2f2f2; font: inherit; font-weight: 800; font-size: 0.95rem; text-align: left; cursor: pointer;
+  }
+  .mega-cat span { opacity: 0.7; }
+  .mega-cat:hover, .mega-cat.aktif { background: var(--room-2); color: var(--yellow); }
+  .mega-panel { padding: 18px 26px 22px; }
+  .mega-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 22px; }
+  .mega-link { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; text-decoration: none; }
+  .mega-link strong { color: #fff; font-weight: 900; }
+  .mega-link span { color: var(--muted); font-size: 0.86rem; font-weight: 700; }
+  .mega-link:hover { background: var(--room-2); }
+  .mega-link:hover strong { color: var(--yellow); }
+  .mega-kosong { color: var(--muted); font-weight: 700; margin: 6px 0; }
+  .mega-semua { display: block; padding: 14px 20px; border-top: 3px solid var(--ink); color: var(--yellow); font-weight: 900; text-decoration: none; background: rgba(0, 0, 0, 0.12); }
+  .mega-semua:hover { text-decoration: underline; }
+}
