@@ -916,14 +916,14 @@ footer .footnav a { color: #fff; }
   main, .hero { max-width: 1320px; }
   .topnav { max-width: 1320px; }
   .legal { max-width: 880px; padding-top: 40px; }
-  .legal:has(.tokoh), .legal:has(.ep-body), .legal:has(.rail) { max-width: 1240px; }
+  .legal:has(.tokoh), .legal:has(.ep-dua), .legal:has(.rail) { max-width: 1240px; }
   .legal > p, .legal > h1, .legal > h2, .legal > ul, .legal > ol, .legal > .crumb, .legal > .epnav,
   .catatan-list, .catatan-lain { max-width: 820px; }
   .legal > .tokoh { max-width: none; }
   .legal h1 { font-size: 2.6rem; }
   .legal { font-size: 1.06rem; }
   .catatan-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
-  .ep-body { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 8px; }
+  .ep-dua { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 8px; }
   .ep-media { position: sticky; top: 84px; }
   .ep-media .video-embed { width: 100%; margin-top: 0; }
   .ep-teks > h2:first-child { margin-top: 0; }
