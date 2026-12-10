@@ -838,3 +838,25 @@ html { scroll-padding-top: 84px; }
 }
 .sheet .head, .sheet .eyes { animation: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Isi episode: pilihan A/B dan spoiler ---------- */
+.ssk-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; max-width: 720px; }
+.ssk-choice { padding: 14px; margin: 0; color: #fff; line-height: 1.5; border: var(--outline); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); }
+.ssk-a { background: var(--a-blue); }
+.ssk-b { background: var(--b-red); }
+.ssk-spoiler { max-width: 720px; margin: 14px 0; padding: 12px 14px; border: 3px dashed var(--yellow); border-radius: 12px; background: rgba(0, 0, 0, 0.15); }
+.ssk-spoiler summary { cursor: pointer; font-weight: 900; color: var(--yellow); }
+.ssk-spoiler[open] summary { margin-bottom: 8px; }
+.legal > .ssk-spoiler, .legal > .ssk-choices { max-width: 720px; }
+
+/* ---------- Karakter: dua character sheet di atas, penjelasan di bawah ---------- */
+.legal > .tokoh { max-width: 980px; }
+.sheets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.sheets figure { margin: 0; min-width: 0; }
+.sheets img { display: block; width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 10px; background: #fbf6ee; }
+.sheets figcaption { margin-top: 6px; font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+.sheet-siluet { aspect-ratio: 16 / 9; background: radial-gradient(circle at 50% 45%, #8c91c4 0%, #4b5190 70%) !important; }
+.sheet-siluet img { height: 92%; width: auto; filter: none !important; opacity: 0.95; }
+.tokoh .belum { color: var(--yellow); }
+.tokoh-teks { border-style: dashed; }
+@media (max-width: 600px) { .sheets, .ssk-choices { grid-template-columns: 1fr; } }
