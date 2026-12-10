@@ -8,6 +8,9 @@ const CONFIG = {
   judul: "Skripsi Sebelum Kiamat",
   tagline: "Serial animasi interaktif. Budi cuma mau lulus, tapi dunia keburu kiamat zombie. Kamu yang pilih: A atau B?",
 
+  // Episode yang sudah punya halaman cerita (ep-01.html dst.): EP.01 sampai angka ini.
+  halamanEpisode: 5,
+
   saweriaUrl: "https://saweria.co/budisemesterakhir",
 
   // Leaderboard donasi diambil otomatis oleh update_stats.py.

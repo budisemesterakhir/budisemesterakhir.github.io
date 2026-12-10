@@ -411,6 +411,7 @@
            ${e.thumbnail ? `style="background-image:url('${esc(e.thumbnail)}')"` : ""}>${e.thumbnail ? "" : `<span class="ep-big">EP.${pad(e.nomor)}</span>`}<span class="play"></span></a>
         <div class="ep-body">
           <div class="ep-title">${esc(e.judul)}</div>
+          ${e.nomor <= (C.halamanEpisode || 0) ? `<a class="ep-read" href="ep-${pad(e.nomor)}.html">📖 Baca cerita lengkap</a>` : ""}
           <div class="ep-stats"><span>👁 ${compact(e.views || 0)}</span><span>♥ ${compact(e.likes || 0)}</span></div>
           <div class="ep-watch">
             <span class="ep-watch-label">Tonton di:</span>
