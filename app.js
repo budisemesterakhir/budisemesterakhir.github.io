@@ -215,7 +215,7 @@
     if (busy || document.hidden) return;
     busy = true;
     try {
-      const r = await fetch("stats.json?t=" + Date.now(), { cache: "no-store" });
+      const r = await fetch("/stats.json?t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
       const text = await r.text();
       if (fbData) return; // data live dari Firebase sudah ada; jangan ditimpa data lama
@@ -411,9 +411,9 @@
   // ---------- Episode (gratis = otomatis dari YouTube Shorts)
   const pad = (n) => String(n).padStart(2, "0");
   let lastEpKey = null;
-  // Halaman cerita episode (ep-01.html dst.); episode yang belum punya halaman -> video YouTube
+  // Halaman cerita episode (/episode/01/ dst.); episode yang belum punya halaman -> video YouTube
   const punyaHalaman = (e) => e.nomor <= (C.halamanEpisode || 0);
-  const epHref = (e) => (punyaHalaman(e) ? `ep-${pad(e.nomor)}.html` : e.url);
+  const epHref = (e) => (punyaHalaman(e) ? `/episode/${pad(e.nomor)}/` : e.url);
   const epTarget = (e) => (punyaHalaman(e) ? "" : ` target="_blank" rel="noopener"`);
 
   function renderEpisodes(list) {
