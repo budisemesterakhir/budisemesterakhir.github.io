@@ -289,6 +289,39 @@ def milestone() -> dict:
 ALERT_URL_FILE = ROOT / "saweria-alert-url.txt"
 ALERT_SAMPLE = ROOT / "saweria-alert-contoh.log"   # contoh pesan mentah (lokal, tidak di-upload)
 DONASI_MAKS = 3
+# Riwayat donasi disimpan permanen di file ini (tidak ikut di-upload ke GitHub) supaya tidak hilang
+# walaupun stats.json terhapus atau dibuat ulang.
+DONASI_FILE = ROOT / "donasi-riwayat.json"
+DONASI_SIMPAN = 100
+
+
+def muat_riwayat() -> list:
+    try:
+        d = json.loads(DONASI_FILE.read_text(encoding="utf-8"))
+        return d if isinstance(d, list) else []
+    except Exception:
+        return []
+
+
+def simpan_riwayat(daftar: list) -> None:
+    try:
+        tmp = DONASI_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(daftar[:DONASI_SIMPAN], ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, DONASI_FILE)
+    except Exception as e:  # noqa: BLE001
+        log(f"donasi    GAGAL simpan riwayat {e!r}")
+
+
+def pulihkan_donasi(state: dict) -> bool:
+    """Kalau daftar donasi di state kosong tapi riwayat ada, isi lagi. True kalau ada yang dipulihkan."""
+    if state.get("donasiTerbaru"):
+        return False
+    riwayat = muat_riwayat()
+    if not riwayat:
+        return False
+    state["donasiTerbaru"] = riwayat[:DONASI_MAKS]
+    log(f"donasi    DIPULIHKAN {len(state['donasiTerbaru'])} donasi dari riwayat")
+    return True
 alert_queue: "queue.Queue[dict]" = queue.Queue()
 
 
@@ -479,6 +512,9 @@ def ambil_donasi_baru(state: dict) -> bool:
         log(f"alert     BARU {d['nama']} Rp{d['jumlah']:,}")
     if baru:
         state["donasiTerbaru"] = daftar[:DONASI_MAKS]
+        semua = muat_riwayat()
+        ada = {x.get("id") for x in semua}
+        simpan_riwayat([x for x in daftar if x.get("id") not in ada] + semua)
     return baru
 
 
@@ -687,6 +723,7 @@ def main() -> int:
     loop = "--loop" in sys.argv
     do_push = "--push" in sys.argv and (ROOT / ".git").exists()
     state = load_state()
+    pulihkan_donasi(state)
     fb = Firebase()
 
     if not loop:
@@ -710,7 +747,7 @@ def main() -> int:
             next_run[key] = time.monotonic() + INTERVAL[key]
             save_state(state)  # simpan per sumber, supaya web langsung dapat angka baru
             fb.publish(state)  # kirim ke Firebase kalau berubah (atau tiap 60 detik)
-        if ambil_donasi_baru(state):
+        if ambil_donasi_baru(state) or pulihkan_donasi(state):
             save_state(state)
             fb.publish(state, force=True)  # donasi baru: langsung kirim ke web
         fb.publish(state)
