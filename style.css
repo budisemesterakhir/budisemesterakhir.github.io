@@ -989,7 +989,8 @@ footer.site-foot { text-align: left; padding: 40px 20px 28px; }
   .mega-cat span { opacity: 0.7; }
   .mega-cat:hover, .mega-cat.aktif { background: var(--room-2); color: var(--yellow); }
   .mega-panel { padding: 18px 26px 22px; }
-  .mega-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 22px; }
+  .mega-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; align-items: start; }
+  .mega-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .mega-link { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; text-decoration: none; }
   .mega-link strong { color: #fff; font-weight: 900; }
   .mega-link span { color: var(--muted); font-size: 0.86rem; font-weight: 700; }
