@@ -322,6 +322,37 @@ def pulihkan_donasi(state: dict) -> bool:
     state["donasiTerbaru"] = riwayat[:DONASI_MAKS]
     log(f"donasi    DIPULIHKAN {len(state['donasiTerbaru'])} donasi dari riwayat")
     return True
+
+
+LEADERBOARD_MAKS = 10
+
+
+def gabung_leaderboard(lb) -> dict:
+    """Gabungkan leaderboard widget Saweria dengan riwayat sawer di laptop, maksimal 10 teratas.
+    Widget Saweria kadang tidak menampilkan semua donatur (misalnya yang kecil), jadi donatur dari
+    riwayat ikut dimasukkan. Kalau satu nama ada di dua sumber, dipakai angka yang lebih besar
+    (bukan dijumlah), supaya tidak terhitung dua kali."""
+    lb = dict(lb or {})
+    gabung = {}
+    for d in lb.get("donatur") or []:
+        nama = str(d.get("nama") or "").strip()
+        if nama:
+            gabung[nama.lower()] = {"nama": nama, "jumlah": int(d.get("jumlah") or 0)}
+    total = {}
+    for r in muat_riwayat():
+        nama = str(r.get("nama") or "").strip() or "Seseorang"
+        kunci = str(r.get("id")) if nama == "Seseorang" else nama.lower()  # anonim jangan digabung
+        t = total.setdefault(kunci, {"nama": nama, "jumlah": 0})
+        t["jumlah"] += int(r.get("jumlah") or 0)
+    for kunci, t in total.items():
+        if kunci in gabung:
+            gabung[kunci]["jumlah"] = max(gabung[kunci]["jumlah"], t["jumlah"])
+        else:
+            gabung[kunci] = t
+    urut = sorted(gabung.values(), key=lambda x: (-x["jumlah"], x["nama"].lower()))
+    lb["donatur"] = urut[:LEADERBOARD_MAKS]
+    lb.setdefault("judul", "")
+    return lb
 alert_queue: "queue.Queue[dict]" = queue.Queue()
 
 
@@ -617,6 +648,8 @@ def run_source(state: dict, key: str) -> bool:
         new = dict(prev, error=str(e)[:200])
         changed = new != prev
     else:
+        if key == "saweria":
+            data = gabung_leaderboard(data)
         if key not in SAWERIA_KEYS and data.get("followers") is None:
             data["followers"] = prev.get("followers")  # kadang tidak terbaca
         if key not in SAWERIA_KEYS and (prev.get("views") or 0) > 0 and not data.get("views"):
@@ -724,6 +757,7 @@ def main() -> int:
     do_push = "--push" in sys.argv and (ROOT / ".git").exists()
     state = load_state()
     pulihkan_donasi(state)
+    state["leaderboard"] = gabung_leaderboard(state.get("leaderboard"))
     fb = Firebase()
 
     if not loop:
@@ -748,6 +782,7 @@ def main() -> int:
             save_state(state)  # simpan per sumber, supaya web langsung dapat angka baru
             fb.publish(state)  # kirim ke Firebase kalau berubah (atau tiap 60 detik)
         if ambil_donasi_baru(state) or pulihkan_donasi(state):
+            state["leaderboard"] = gabung_leaderboard(state.get("leaderboard"))
             save_state(state)
             fb.publish(state, force=True)  # donasi baru: langsung kirim ke web
         fb.publish(state)
