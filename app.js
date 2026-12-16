@@ -490,6 +490,13 @@
       href: epHref(e),
       aktif: e.nomor === sekarang,
     })));
+    // tombol video yang baru menyusul (mis. Instagram diunggah belakangan) ditambahkan otomatis
+    const ini = list.find((e) => e.nomor === sekarang);
+    const kotak = document.querySelector(".tonton");
+    if (ini && ini.link && kotak) ["youtube", "tiktok", "instagram"].forEach((k) => {
+      if (!ini.link[k] || kotak.querySelector(`a[href*="${k}.com"]`)) return;
+      kotak.insertAdjacentHTML("beforeend", `<a class="btn btn-ghost" href="${esc(ini.link[k])}" target="_blank" rel="noopener">${NAMA[k]}</a>`);
+    });
     if (!ada("episodes")) return;
 
     $("episodes").innerHTML = cards.length
